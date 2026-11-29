@@ -59,7 +59,7 @@ async function loadTableFromFile(file: any, name: string): Promise<exceljs.Table
 }
 
 async function persistTable(
-  sheetData: { id?: number; name: string; description: string; rows_info?: any[] },
+  sheetData: { id?: string; name: string; description: string; rows_info?: any[] },
   table: exceljs.Table,
   dispatch: AppDispatch,
 ) {
@@ -112,9 +112,10 @@ function computeCardSize(form: FormDef): { columns: number; rows: number } {
   }
 }
 
-export default function FormCard({ id }: { id: number }) {
+export default function FormCard({ id }: { id: string }) {
   const dispatch = useDispatch<AppDispatch>()
-  const card = useSelector((s: RootState) => s.dashboard.active.dashboard.structure.cards)[id]
+  const cards = useSelector((s: RootState) => s.dashboard.active.dashboard.structure.cards)
+  const card = cards.find(c => c.id === id)
   const dashboard = useSelector((s: RootState) => s.dashboard.active.dashboard)
   const formsList = useSelector((s: RootState) => s.forms.list)
   const linkedSheets = dashboard.structure.sheets ?? []
@@ -129,6 +130,7 @@ export default function FormCard({ id }: { id: number }) {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  if (!card) return null
 
   useEffect(() => {
     if (formsList.length === 0) dispatch(list_forms())
@@ -350,7 +352,7 @@ function FormSettingsDialog({
   forms: FormDef[]
   sheetOptions: { label: string; value: string }[]
   currentFormId?: string
-  currentSheetId?: number
+  currentSheetId?: string
   onSelectForm: (form: FormDef) => void
   onLinkSheet: (sheetId: string) => void
 }) {

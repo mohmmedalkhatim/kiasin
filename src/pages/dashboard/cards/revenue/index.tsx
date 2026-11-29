@@ -43,9 +43,9 @@ function aggregate(nums: number[], agg: Aggregation): number {
   }
 }
 
-export default function RevenueCard({ id }: { id: number }) {
+export default function RevenueCard({ id }: { id: string }) {
   const dispatch = useDispatch<AppDispatch>()
-  const card = useSelector((s: RootState) => s.dashboard.active.dashboard.structure.cards)[id]
+  const card = useSelector((s: RootState) => s.dashboard.active.dashboard.structure.cards.find(c => c.id === id))
   const dashboard = useSelector((s: RootState) => s.dashboard.active.dashboard)
   const linkedSheets = dashboard.structure.sheets ?? []
 
@@ -59,6 +59,7 @@ export default function RevenueCard({ id }: { id: number }) {
 
   const [dialogOpen, setDialogOpen] = useState(false)
   const configured = sheetId && columnName
+  if (!card) return null
 
   const updateStore = (patch: Record<string, any>) => {
     dispatch(update_card({

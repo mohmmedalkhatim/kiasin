@@ -51,7 +51,7 @@ function CustomExpressionEditor({
             setError(null);
           }}
           onKeyDown={(e) => {
-            if (e.key === "Enter") handleApply();
+            if (e.key === "Enter" && !e.nativeEvent.isComposing) handleApply();
           }}
         />
         {error && (
@@ -108,7 +108,7 @@ function CustomExpressionEditor({
             value={saveName}
             onChange={(e) => setSaveName(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter") handleSaveToLibrary();
+              if (e.key === "Enter" && !e.nativeEvent.isComposing) handleSaveToLibrary();
             }}
           />
           <Button size="xs" onClick={handleSaveToLibrary} disabled={!saveName.trim()}>

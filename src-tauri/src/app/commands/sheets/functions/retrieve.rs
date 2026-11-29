@@ -1,8 +1,8 @@
 use migration::schema::sheet::{Entity, Model};
 use sea_orm::{DatabaseConnection, EntityTrait};
 
-pub async fn retrieve_sheet(id: i32, db: &DatabaseConnection) -> Result<Model, String> {
-    let query = Entity::find_by_id(id)
+pub async fn retrieve_sheet(id: String, db: &DatabaseConnection) -> Result<Model, String> {
+    let query = Entity::find_by_id(&id)
         .one(db)
         .await
         .map_err(|e| format!("Error retrieving sheet: {}", e))?;

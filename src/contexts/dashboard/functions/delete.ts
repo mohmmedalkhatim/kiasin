@@ -2,10 +2,11 @@ import { ActionReducerMapBuilder, createAsyncThunk } from '@reduxjs/toolkit'
 import { Dashboard, dashboards_storage } from '..'
 import { Channel, invoke } from '@tauri-apps/api/core'
 import { storage } from '../../../main'
+import { notifySyncPush } from '../../../lib/sync'
 
 export let delete_dashboard = createAsyncThunk(
   'dashboard/delete',
-  async (id: number, api) => {
+  async (id: string, api) => {
     let res = {} as Dashboard
     try {
       let channel = new Channel<Dashboard[]>(state => {
@@ -17,10 +18,11 @@ export let delete_dashboard = createAsyncThunk(
       }).catch(err => {
         console.error('there is a problem invoking create_area: ', err)
       })
+      notifySyncPush()
     } catch (err) {
       api.rejectWithValue('there is a problem retrieving a dashboard: ' + err)
     }
-    let dashboards: number[] | undefined = await storage.get('list')
+    let dashboards: string[] | undefined = await storage.get('list')
     if (dashboards) {
       storage.set(
         'list',

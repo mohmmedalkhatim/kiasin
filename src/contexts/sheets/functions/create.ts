@@ -2,6 +2,7 @@ import { ActionReducerMapBuilder, createAsyncThunk } from "@reduxjs/toolkit";
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { SheetDTO } from "../objects";
 import { SheetStore } from "..";
+import { notifySyncPush } from "../../../lib/sync";
 
 export let create_sheet = createAsyncThunk("sheets/create", async (table: SheetDTO, api) => {
   let channel = new Channel();
@@ -9,9 +10,8 @@ export let create_sheet = createAsyncThunk("sheets/create", async (table: SheetD
     .catch((err) => {
       api.rejectWithValue(err);
     })
-    .then((res) => {
-      console.log("creating has been successful");
-      console.log(res);
+    .then(() => {
+      notifySyncPush();
     });
 });
 

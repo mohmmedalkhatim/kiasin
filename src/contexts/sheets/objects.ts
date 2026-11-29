@@ -1,5 +1,5 @@
 export interface Sheet{
-    id?: number,
+    id?: string,
     name: string,
     description: string,
     file: Array<number>,

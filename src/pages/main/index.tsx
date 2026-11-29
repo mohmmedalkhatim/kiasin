@@ -1,12 +1,14 @@
 import { useDispatch } from "react-redux"
 import { useCallback, useEffect, useState } from "react"
 import { create_dashboard_async_function } from "../../contexts/dashboard/functions/create"
+import { update } from "../../contexts/dashboard/functions/update"
 import Header from "../../components/header"
 import { AppDispatch } from "../../contexts/store"
 import Button from "../../components/Button"
 import { Dashboard } from "../../contexts/dashboard"
+import { Dialog } from "../../components/Dialog"
 import { list as List } from "../../contexts/dashboard/functions/list"
-import { IconPinFilled, IconClock, IconPlus, IconTag, IconSearch } from "@tabler/icons-react"
+import { IconPinFilled, IconClock, IconPlus, IconTag, IconSearch, IconTemplate } from "@tabler/icons-react"
 import {
   getRecentDashboards, getPinnedDashboards, togglePinDashboard,
   getCategories, addCategory, deleteCategory,
@@ -27,17 +29,71 @@ function MainPage() {
   const dispatch = useDispatch<AppDispatch>()
   const [dashboards, setDashboards] = useState<Dashboard[]>([])
   const [recentEntries, setRecentEntries] = useState<RecentDashboard[]>([])
-  const [pinnedIds, setPinnedIds] = useState<number[]>([])
+  const [pinnedIds, setPinnedIds] = useState<string[]>([])
   const [categories, setCategories] = useState<Category[]>([])
-  const [dashboardCategories, setDashboardCategoriesState] = useState<Record<number, string[]>>({})
+  const [dashboardCategories, setDashboardCategoriesState] = useState<Record<string, string[]>>({})
   const [viewPrefs, setViewPrefsState] = useState<ViewPrefs>({ mode: 'grid', sort: 'name' })
   const [activeFilter, setActiveFilter] = useState<string | null>(null)
   const [categoryDialogOpen, setCategoryDialogOpen] = useState(false)
   const [newCatName, setNewCatName] = useState("")
   const [newCatColor, setNewCatColor] = useState(CATEGORY_COLORS[0])
   const [deleteConfirm, setDeleteConfirm] = useState<Dashboard | null>(null)
-  const [tagPopover, setTagPopover] = useState<number | null>(null)
+  const [tagPopover, setTagPopover] = useState<string | null>(null)
   const [search, setSearch] = useState("")
+  const [createDialogOpen, setCreateDialogOpen] = useState(false)
+
+  const TEMPLATES: { name: string; description: string; cards: { type: string; columns: number; rows: number; store?: Record<string, any> }[] }[] = [
+    { name: "Blank", description: "Empty dashboard", cards: [] },
+    {
+      name: "Project Tracker",
+      description: "Todo list, charts, and summary cards",
+      cards: [
+        { type: "todo", columns: 2, rows: 2, store: { label: "Tasks" } },
+        { type: "summary", columns: 2, rows: 1 },
+        { type: "chart", columns: 3, rows: 2 },
+        { type: "progress", columns: 2, rows: 1 },
+      ],
+    },
+    {
+      name: "Personal",
+      description: "Todo, links, and quick overview",
+      cards: [
+        { type: "todo", columns: 2, rows: 2, store: { label: "My Tasks" } },
+        { type: "dashboards", columns: 2, rows: 1 },
+        { type: "value", columns: 1, rows: 1 },
+        { type: "value", columns: 1, rows: 1 },
+      ],
+    },
+    {
+      name: "Analytics",
+      description: "Charts and data cards",
+      cards: [
+        { type: "bar_chart", columns: 3, rows: 2 },
+        { type: "line_chart", columns: 3, rows: 2 },
+        { type: "donut_chart", columns: 2, rows: 2 },
+        { type: "area_chart", columns: 2, rows: 2 },
+        { type: "summary", columns: 2, rows: 1 },
+      ],
+    },
+  ]
+
+  const createFromTemplate = async (templateIdx: number) => {
+    setCreateDialogOpen(false)
+    const result = await dispatch(create_dashboard_async_function()).unwrap()
+    if (!result?.id) { setTimeout(loadAll, 300); return }
+    const template = TEMPLATES[templateIdx]
+    if (template.cards.length > 0) {
+      const cards = template.cards.map((c) => ({
+        id: crypto.randomUUID(),
+        type: c.type as any,
+        size: { columns: c.columns, rows: c.rows },
+        store: { list: undefined, ...c.store },
+      }))
+      const updated = { ...result, name: template.name, structure: { ...result.structure, cards, dense: false, sheets: result.structure?.sheets ?? [] } }
+      await dispatch(update(updated))
+    }
+    setTimeout(loadAll, 300)
+  }
 
   const loadAll = useCallback(async () => {
     dispatch(List(setDashboards))
@@ -50,7 +106,7 @@ function MainPage() {
 
   useEffect(() => { loadAll() }, [loadAll])
 
-  const handlePin = async (dashboardId: number) => {
+  const handlePin = async (dashboardId: string) => {
     const nowPinned = await togglePinDashboard(dashboardId)
     setPinnedIds(prev => nowPinned ? [...prev, dashboardId] : prev.filter(id => id !== dashboardId))
   }
@@ -70,7 +126,7 @@ function MainPage() {
     setDashboardCategoriesState(await getDashboardCategories())
   }
 
-  const handleTagDashboard = useCallback((dashboardId: number, categoryId: string) => {
+  const handleTagDashboard = useCallback((dashboardId: string, categoryId: string) => {
     setDashboardCategoriesState(prev => {
       const current = prev[dashboardId] ?? []
       const has = current.includes(categoryId)
@@ -91,6 +147,18 @@ function MainPage() {
     await setViewPrefs(prefs)
   }
 
+  const handleDuplicate = async (area: Dashboard) => {
+    const result = await dispatch(create_dashboard_async_function()).unwrap()
+    if (!result?.id) { setTimeout(loadAll, 300); return }
+    const cloned = {
+      ...result,
+      name: `${area.name} (copy)`,
+      structure: { ...area.structure, cards: area.structure.cards.map((c) => ({ ...c, id: crypto.randomUUID() })) },
+    }
+    await dispatch(update(cloned))
+    setTimeout(loadAll, 300)
+  }
+
   const pinnedDashboards = dashboards.filter(a => pinnedIds.includes(a.id))
   const recentDashboards = recentEntries
     .map(r => dashboards.find(a => a.id === r.dashboardId))
@@ -107,10 +175,10 @@ function MainPage() {
     filteredDashboards = filteredDashboards.filter(a => a.name.toLowerCase().includes(q) || a.description?.toLowerCase().includes(q))
   }
   if (viewPrefs.sort === 'name') {
-    filteredDashboards = [...filteredDashboards].sort((a, b) => a.name.localeCompare(b.name))
+    filteredDashboards = filteredDashboards.toSorted((a, b) => a.name.localeCompare(b.name))
   } else if (viewPrefs.sort === 'recent') {
     const recentMap = new Map(recentEntries.map(r => [r.dashboardId, r.timestamp]))
-    filteredDashboards = [...filteredDashboards].sort((a, b) => (recentMap.get(b.id) ?? 0) - (recentMap.get(a.id) ?? 0))
+    filteredDashboards = filteredDashboards.toSorted((a, b) => (recentMap.get(b.id) ?? 0) - (recentMap.get(a.id) ?? 0))
   }
 
   return (
@@ -121,16 +189,13 @@ function MainPage() {
           <Button variant="tonal" size="sm" onClick={() => setCategoryDialogOpen(true)} icon={<IconTag size={16} />}>
             Categories
           </Button>
-          <Button size="sm" onClick={() => {
-            dispatch(create_dashboard_async_function())
-            setTimeout(loadAll, 300)
-          }} icon={<IconPlus size={16} />}>
+          <Button size="sm" onClick={() => setCreateDialogOpen(true)} icon={<IconPlus size={16} />}>
             Create Dashboard
           </Button>
         </div>
       </Header>
 
-      <div className="px-8 pt-24 pb-12 space-y-10 max-w-[1400px]">
+      <div className="px-8 pt-[112px] pb-12 space-y-10 max-w-[1400px]">
 
         {pinnedDashboards.length > 0 && (
           <section>
@@ -143,6 +208,7 @@ function MainPage() {
                   pinned
                   onPin={handlePin}
                   onDelete={setDeleteConfirm}
+                  onDuplicate={handleDuplicate}
                   categories={categories}
                   dashCats={dashboardCategories[area.id] ?? []}
                   onTag={handleTagDashboard}
@@ -186,6 +252,7 @@ function MainPage() {
                   pinned={pinnedIds.includes(area.id)}
                   onPin={handlePin}
                   onDelete={setDeleteConfirm}
+                  onDuplicate={handleDuplicate}
                   categories={categories}
                   dashCats={dashboardCategories[area.id] ?? []}
                   onTag={handleTagDashboard}
@@ -203,6 +270,7 @@ function MainPage() {
                   pinned={pinnedIds.includes(area.id)}
                   onPin={handlePin}
                   onDelete={setDeleteConfirm}
+                  onDuplicate={handleDuplicate}
                   categories={categories}
                   dashCats={dashboardCategories[area.id] ?? []}
                   onTag={handleTagDashboard}
@@ -252,6 +320,29 @@ function MainPage() {
           }
         }}
       />
+
+      <Dialog open={createDialogOpen} onClose={() => setCreateDialogOpen(false)} title="New Dashboard" widthClass="w-96">
+        <div className="px-6 space-y-2">
+          {TEMPLATES.map((t, i) => (
+            <button
+              key={t.name}
+              onClick={() => createFromTemplate(i)}
+              className="w-full flex items-start gap-3 p-3 rounded-lg border border-border-main hover:border-primary-600/40 hover:bg-hover-subtle transition-all cursor-pointer text-left"
+            >
+              <div className="size-9 rounded-lg bg-primary-600/10 flex items-center justify-center shrink-0 mt-0.5">
+                {i === 0 ? <IconPlus size={16} className="text-primary-400" /> : <IconTemplate size={16} className="text-primary-400" />}
+              </div>
+              <div>
+                <p className="text-sm font-medium text-support-100">{t.name}</p>
+                <p className="text-xs text-support-500 mt-0.5">{t.description}</p>
+                {t.cards.length > 0 && (
+                  <p className="text-[10px] text-support-600 mt-1">{t.cards.length} cards</p>
+                )}
+              </div>
+            </button>
+          ))}
+        </div>
+      </Dialog>
     </div>
   )
 }

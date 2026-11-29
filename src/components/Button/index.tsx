@@ -14,9 +14,12 @@ type ButtonVariant =
 
 type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
+type ButtonRounded = 'sm' | 'md' | 'lg' | 'xl' | 'full';
+
 type ButtonProps = {
   variant?: ButtonVariant;
   size?: ButtonSize;
+  rounded?: ButtonRounded;
   icon?: ReactNode;
   trailingIcon?: ReactNode;
   className?: string;
@@ -31,10 +34,10 @@ const variantStyles: Record<ButtonVariant, string> = {
   ].join(' '),
 
   tonal: [
-    'bg-support-800 text-support-100',
-    'hover:bg-support-900',
-    'active:bg-support-900 active:scale-[0.97]',
-    'focus-visible:bg-support-900',
+    'bg-dark-800 text-dark-200',
+    'hover:bg-dark-700',
+    'active:bg-dark-600 active:scale-[0.97]',
+    'focus-visible:bg-dark-700',
   ].join(' '),
 
   outlined: [
@@ -66,10 +69,10 @@ const variantStyles: Record<ButtonVariant, string> = {
   ].join(' '),
 
   secondary: [
-    'bg-support-800 text-support-100',
-    'hover:bg-support-900',
-    'active:bg-support-900 active:scale-[0.97]',
-    'focus-visible:bg-support-900',
+    'bg-dark-800 text-dark-200',
+    'hover:bg-dark-700',
+    'active:bg-dark-600 active:scale-[0.97]',
+    'focus-visible:bg-dark-700',
   ].join(' '),
 
   danger: [
@@ -96,9 +99,18 @@ const iconSizeStyles: Record<ButtonSize, string> = {
   xl: '[&_svg]:size-5',
 };
 
+const roundedStyles: Record<ButtonRounded, string> = {
+  sm: 'rounded-sm',
+  md: 'rounded-md',
+  lg: 'rounded-lg',
+  xl: 'rounded-xl',
+  full: 'rounded-full',
+};
+
 export default function Button({
   variant = 'filled',
   size = 'md',
+  rounded = 'sm',
   icon,
   trailingIcon,
   className,
@@ -111,7 +123,7 @@ export default function Button({
       className={twMerge(
         clsx(
           'inline-flex items-center justify-center cursor-pointer',
-          'rounded-md font-medium select-none',
+          roundedStyles[rounded], 'font-medium select-none',
           'transition-[background-color,box-shadow,opacity,transform,border-color] duration-150',
           '[transition-timing-function:cubic-bezier(0.2,0,0,1)]',
           'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400',

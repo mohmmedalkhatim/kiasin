@@ -5,11 +5,11 @@ import "./style.css"
 import { useAsync } from "react-use"
 import { useDispatch } from "react-redux"
 import { AppDispatch } from "../../contexts/store"
-import { retrieve_sheet } from "../../contexts/sheets/functions/retiveve"
+import { retrieve_sheet } from "../../contexts/sheets/functions/retrieve"
 
 
 function Sheets() {
-  let [active, setActive] = useState<number | undefined>()
+  let [active, setActive] = useState<string | undefined>()
   let dispatch = useDispatch<AppDispatch>()
   useAsync(async () => {
     if (active) {

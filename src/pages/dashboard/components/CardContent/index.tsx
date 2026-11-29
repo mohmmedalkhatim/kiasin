@@ -13,7 +13,7 @@ import TodoCard from "../../cards/todo"
 import FormCard from "../../cards/form"
 import KanbanLinkCard from "../../cards/kanban_link"
 
-function CardContent({ id, type }: { id: number, type: string }) {
+function CardContent({ id, type }: { id: string, type: string }) {
     switch (type) {
         case "areas_links":
             return <DashboardsLinkList id={id} />

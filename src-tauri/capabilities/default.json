@@ -9,7 +9,6 @@
     "core:default",
     "opener:default",
     "fs:default",
-    "sql:default",
     "store:default"
   ]
 }

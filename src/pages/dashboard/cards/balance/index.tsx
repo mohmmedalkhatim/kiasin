@@ -5,7 +5,7 @@ import { useSheetNames } from '../useSheetNames'
 import { useMemo, useState } from 'react'
 import { Select } from '../../../../components/select'
 import { update_card } from '../../../../contexts/dashboard/functions/card/update'
-import { IconSettings, IconTrendingUp, IconTrendingDown, IconWallet } from '@tabler/icons-react'
+import { IconSettings, IconTrendingUp, IconTrendingDown, IconWallet, IconInfoCircle, IconChevronDown } from '@tabler/icons-react'
 import { Dialog } from '../../../../components/Dialog'
 import { Line } from 'react-chartjs-2'
 import {
@@ -33,9 +33,9 @@ function formatCompact(n: number): string {
   return String(Math.round(n))
 }
 
-export default function BalanceCard({ id }: { id: number }) {
+export default function BalanceCard({ id }: { id: string }) {
   const dispatch = useDispatch<AppDispatch>()
-  const card = useSelector((s: RootState) => s.dashboard.active.dashboard.structure.cards)[id]
+  const card = useSelector((s: RootState) => s.dashboard.active.dashboard.structure.cards.find(c => c.id === id))
   const dashboard = useSelector((s: RootState) => s.dashboard.active.dashboard)
   const linkedSheets = dashboard.structure.sheets ?? []
 
@@ -47,6 +47,7 @@ export default function BalanceCard({ id }: { id: number }) {
 
   const [dialogOpen, setDialogOpen] = useState(false)
   const configured = sheetId && labelCol && valueCol
+  if (!card) return null
 
   const updateStore = (patch: Record<string, any>) => {
     dispatch(update_card({
@@ -80,26 +81,59 @@ export default function BalanceCard({ id }: { id: number }) {
     return { current, high, low, change, todayValue, todayChange }
   }, [chartData])
 
+  const [showInstructions, setShowInstructions] = useState(false)
+
   const configDialog = (
-    <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} title="Configure Balance Card" widthClass="w-80">
-      <div className="flex flex-col gap-3 px-6">
+    <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} title="Configure Balance Card" description="Choose a sheet and map its columns to the chart." widthClass="w-96">
+      <div className="flex flex-col gap-4 px-6">
+        <button
+          onClick={() => setShowInstructions(s => !s)}
+          className="flex items-center gap-2 text-xs text-primary-400 hover:text-primary-300 cursor-pointer transition-colors"
+        >
+          <IconInfoCircle size={14} />
+          <span>How does this work?</span>
+          <IconChevronDown size={12} className={`transition-transform ${showInstructions ? "rotate-180" : ""}`} />
+        </button>
+        {showInstructions && (
+          <div className="text-[11px] text-support-400 leading-relaxed bg-hover-subtle rounded-lg p-3 space-y-1.5">
+            <p><span className="text-support-200 font-medium">1.</span> Link a sheet to this dashboard from the dashboard settings.</p>
+            <p><span className="text-support-200 font-medium">2.</span> Select the sheet containing your data.</p>
+            <p><span className="text-support-200 font-medium">3.</span> Pick a <span className="text-support-200">label column</span> (dates or categories) for the x-axis.</p>
+            <p><span className="text-support-200 font-medium">4.</span> Pick a <span className="text-support-200">value column</span> (numeric amounts) to plot on the chart.</p>
+            <p className="text-support-500 pt-1">The card will show the current value, trend, high/low, and a line chart.</p>
+          </div>
+        )}
         {linkedSheets.length === 0 ? (
-          <p className="text-xs text-support-500">Link a sheet to this area first.</p>
+          <p className="text-xs text-support-500">Link a sheet to this dashboard first.</p>
         ) : (
           <>
-            <Select
-              placeholder="Select sheet"
-              value={sheetId ? String(sheetId) : undefined}
-              options={linkedSheets.map(sid => ({ label: sheetNames.get(sid) ?? `Sheet #${sid}`, value: String(sid) }))}
-              onChange={(val) => updateStore({ sheetId: Number(val), column: undefined, columnB: undefined })}
-            />
-            {sheetId && columns.length > 0 && (
+            <div className="flex flex-col gap-1.5">
+              <label className="text-[11px] font-medium text-support-400">Sheet</label>
+              <Select
+                placeholder="Select sheet"
+                value={sheetId ? String(sheetId) : undefined}
+                options={linkedSheets.map(sid => ({ label: sheetNames.get(sid) ?? `Sheet #${sid}`, value: String(sid) }))}
+                onChange={(val) => updateStore({ sheetId: Number(val), column: undefined, columnB: undefined })}
+              />
+            </div>
+            {sheetId && (loading ? (
+              <p className="text-xs text-support-500 animate-pulse">Loading columns…</p>
+            ) : columns.length > 0 ? (
               <>
-                <Select placeholder="Label column (dates)" value={labelCol} options={columns.map(c => ({ label: c.name, value: c.name }))} onChange={(val) => updateStore({ column: val })} />
-                <Select placeholder="Value column (amounts)" value={valueCol} options={columns.filter(c => c.name !== labelCol).map(c => ({ label: c.name, value: c.name }))} onChange={(val) => updateStore({ columnB: val })} />
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[11px] font-medium text-support-400">Label column</label>
+                  <Select placeholder="e.g. Date" value={labelCol} options={columns.map(c => ({ label: c.name, value: c.name }))} onChange={(val) => updateStore({ column: val })} />
+                  <p className="text-[10px] text-support-600">Used for the x-axis (dates, categories)</p>
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[11px] font-medium text-support-400">Value column</label>
+                  <Select placeholder="e.g. Amount" value={valueCol} options={columns.filter(c => c.name !== labelCol).map(c => ({ label: c.name, value: c.name }))} onChange={(val) => updateStore({ columnB: val })} />
+                  <p className="text-[10px] text-support-600">Numeric values plotted on the chart</p>
+                </div>
               </>
-            )}
-            {loading && <p className="text-xs text-support-500">Loading…</p>}
+            ) : (
+              <p className="text-xs text-support-500">No columns found in this sheet.</p>
+            ))}
           </>
         )}
       </div>
@@ -113,7 +147,7 @@ export default function BalanceCard({ id }: { id: number }) {
         <IconWallet size={24} className="text-support-600" />
         <p className="text-xs text-support-500">No balance card configured</p>
         <button
-          className="text-xs text-primary-400 hover:text-primary-300 rounded focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:outline-none"
+          className="text-xs text-primary-400 hover:text-primary-300 rounded cursor-pointer focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:outline-none"
           onClick={() => setDialogOpen(true)}
         >
           Configure
@@ -128,7 +162,7 @@ export default function BalanceCard({ id }: { id: number }) {
         {configDialog}
         <p className="text-sm text-support-500">No numeric data</p>
         <button
-          className="text-xs text-primary-400 hover:text-primary-300 rounded focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:outline-none"
+          className="text-xs text-primary-400 hover:text-primary-300 rounded cursor-pointer focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:outline-none"
           onClick={() => setDialogOpen(true)}
         >
           Reconfigure
@@ -186,12 +220,7 @@ export default function BalanceCard({ id }: { id: number }) {
         display: true,
         border: { display: false },
         grid: { display: false },
-        ticks: {
-          color: CHART_TICK_MUTED,
-          font: { size: 10 },
-          padding: 4,
-          maxTicksLimit: 8,
-        },
+        ticks: { display: false },
       },
       y: {
         display: true,

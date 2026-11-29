@@ -1,7 +1,7 @@
 use migration::schema::area::{Entity, Model};
 use sea_orm::{DatabaseConnection, EntityTrait};
 
-pub async fn retrieve_area(id: i32, db: &DatabaseConnection) -> Result<Model, String> {
+pub async fn retrieve_area(id: String, db: &DatabaseConnection) -> Result<Model, String> {
     let model = Entity::find_by_id(id)
         .one(db)
         .await
@@ -22,4 +22,3 @@ pub async fn list(db: &DatabaseConnection) -> Result<Vec<Model>, String> {
         .map_err(|e| e.to_string())?;
     Ok(areas)
 }
-

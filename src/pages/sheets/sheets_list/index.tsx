@@ -1,4 +1,5 @@
 import { Dispatch, SetStateAction, useCallback, useMemo, useState } from "react";
+import { useDispatch } from "react-redux";
 import SheetCard from "../sheet_card";
 import Button from "../../../components/Button";
 import Input from "../../../components/input";
@@ -6,14 +7,17 @@ import CreateTableDialog from "./create_table_dialog";
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { useAsync } from "react-use";
 import { Sheet } from "../../../contexts/sheets/objects";
+import { delete_sheet } from "../../../contexts/sheets/functions/delete";
+import type { AppDispatch } from "../../../contexts/store";
 import { IconPlus, IconTable, IconTrash } from "@tabler/icons-react";
 
 type SheetsListProps = {
-  setActive: Dispatch<SetStateAction<number | undefined>>;
-  activeId?: number;
+  setActive: Dispatch<SetStateAction<string | undefined>>;
+  activeId?: string;
 };
 
 function SheetList({ setActive, activeId }: SheetsListProps) {
+  const dispatch = useDispatch<AppDispatch>();
   const [open, setOpen] = useState(false);
   const [sheets, setSheets] = useState<Sheet[]>([]);
   const [search, setSearch] = useState("");
@@ -41,22 +45,14 @@ function SheetList({ setActive, activeId }: SheetsListProps) {
   const refresh = useCallback(() => setRefreshKey((k) => k + 1), []);
 
   const deleteSheet = useCallback(
-    async (e: React.MouseEvent, id: number | undefined) => {
+    async (e: React.MouseEvent, id: string | undefined) => {
       e.stopPropagation();
       if (id === undefined) return;
-      try {
-        const channel = new Channel();
-        await invoke("sheets_control", {
-          payload: { command: "delete", id },
-          channel,
-        });
-        if (activeId === id) setActive(undefined);
-        refresh();
-      } catch (error) {
-        console.error(error);
-      }
+      await dispatch(delete_sheet(id));
+      if (activeId === id) setActive(undefined);
+      refresh();
     },
-    [activeId, setActive, refresh],
+    [activeId, setActive, refresh, dispatch],
   );
 
   const filtered = useMemo(() => {

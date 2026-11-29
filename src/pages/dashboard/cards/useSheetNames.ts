@@ -3,14 +3,14 @@ import { useAsync } from 'react-use'
 import { Channel, invoke } from '@tauri-apps/api/core'
 import { Sheet } from '../../../contexts/sheets/objects'
 
-export function useSheetNames(sheetIds: number[]): Map<number, string> {
-  const [names, setNames] = useState<Map<number, string>>(new Map())
+export function useSheetNames(sheetIds: string[]): Map<string, string> {
+  const [names, setNames] = useState<Map<string, string>>(new Map())
 
   useAsync(async () => {
     if (sheetIds.length === 0) return
     try {
       const channel = new Channel<Sheet[]>((res) => {
-        const map = new Map<number, string>()
+        const map = new Map<string, string>()
         for (const s of res) {
           if (s.id != null) map.set(s.id, s.name)
         }
@@ -21,6 +21,6 @@ export function useSheetNames(sheetIds: number[]): Map<number, string> {
       // ignore
     }
   }, [sheetIds.join(',')])
-  
+
   return names
 }

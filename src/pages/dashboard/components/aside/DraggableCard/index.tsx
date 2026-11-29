@@ -4,7 +4,7 @@ import { IconGridDots, IconTrash } from "@tabler/icons-react";
 import { Card } from "../../../../../contexts/dashboard";
 import { CSSProperties } from "react";
 
-function DraggableCard({ card, id, style: externalStyle, onDelete }: { card: Card, id: number, style?: CSSProperties, onDelete?: () => void }) {
+function DraggableCard({ card, id, style: externalStyle, onDelete }: { card: Card, id: string, style?: CSSProperties, onDelete?: () => void }) {
     let {
         attributes,
         listeners,

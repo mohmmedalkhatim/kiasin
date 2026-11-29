@@ -2,6 +2,7 @@ import { ActionReducerMapBuilder, createAsyncThunk } from "@reduxjs/toolkit";
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { SheetDTO } from "../objects";
 import { SheetStore } from "..";
+import { notifySyncPush } from "../../../lib/sync";
 
 export let update_sheet = createAsyncThunk(
   "sheets/update",
@@ -10,6 +11,8 @@ export let update_sheet = createAsyncThunk(
     await invoke("sheets_control", {
       payload: { command: "update", data },
       channel,
+    }).then(() => {
+      notifySyncPush();
     }).catch((err) => {
       api.rejectWithValue(err);
     });

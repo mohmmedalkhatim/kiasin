@@ -9,9 +9,9 @@ import { delete_card_builder } from './functions/card/delete'
 import { update_card_builder } from './functions/card/update'
 
 export interface CardStore {
-  list: undefined | number[]
-  sheetId?: number
-  sheetIdB?: number
+  list: undefined | string[]
+  sheetId?: string
+  sheetIdB?: string
   column?: string
   columnB?: string
   chartType?: 'line' | 'bar' | 'pie'
@@ -26,7 +26,7 @@ export interface CardStore {
 }
 
 export interface Card {
-  id: number
+  id: string
   type: 'dashboards' | 'value' | 'form' | 'summary' | 'chart' | 'comparison' | 'bar_chart' | 'line_chart' | 'donut_chart' | 'area_chart' | 'balance' | 'revenue' | 'todo' | 'progress'
   store: CardStore
   size: {
@@ -36,10 +36,10 @@ export interface Card {
 }
 
 export interface Dashboard {
-  id: number
+  id: string
   name: string
   description: string
-  structure: { cards: Card[]; dense: boolean,sheets: number[] }
+  structure: { cards: Card[]; dense: boolean, sheets: string[] }
 }
 export interface dashboards_storage {
   loading: boolean

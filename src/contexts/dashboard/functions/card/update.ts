@@ -4,17 +4,19 @@ import {
 } from '@reduxjs/toolkit'
 import { Dashboard, dashboards_storage, Card } from '../..'
 import { Channel, invoke } from '@tauri-apps/api/core';
+import { notifySyncPush } from '../../../../lib/sync'
 
 export let update_card = createAsyncThunk(
   'dashboard/update_card',
-  (payload: { index: number; card: Card }, api) => {
+  (payload: { index: string; card: Card }, api) => {
     let list:Card[] = [];
     try {
       let { index, card } = payload
       let rootState = api.getState() as { dashboard: dashboards_storage }
       let cards = structuredClone(rootState.dashboard.active.dashboard.structure.cards)
-      cards[index] = card
-      update_dashboard({...rootState.dashboard.active.dashboard,structure:{...rootState.dashboard.active.dashboard.structure,cards:cards}}).then(res=>{console.log(res)}).catch(err=>console.log(err))
+      let idx = cards.findIndex(c => c.id === index)
+      if (idx !== -1) cards[idx] = card
+      update_dashboard({...rootState.dashboard.active.dashboard,structure:{...rootState.dashboard.active.dashboard.structure,cards:cards}}).then(() => notifySyncPush()).catch(() => {})
       return cards
     } catch (err) {
       console.error(err)

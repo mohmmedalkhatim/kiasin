@@ -1,6 +1,7 @@
 import { ActionReducerMapBuilder, createAsyncThunk } from '@reduxjs/toolkit'
 import { Channel, invoke } from '@tauri-apps/api/core'
 import { Dashboard, dashboards_storage } from '..'
+import { notifySyncPush } from '../../../lib/sync'
 
 export let create_dashboard_async_function = createAsyncThunk(
   'dashboard/create',
@@ -16,6 +17,7 @@ export let create_dashboard_async_function = createAsyncThunk(
       }).catch(err => {
         console.error('there is a problem invoking create_area: ', err)
       })
+      notifySyncPush()
 
     } catch (err) {
       console.error('there is a problem creating a dashboard: ', err)

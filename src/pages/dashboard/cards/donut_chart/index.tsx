@@ -17,9 +17,9 @@ import { CHART_COLORS, CHART_TOOLTIP } from '../chartTheme'
 
 ChartJS.register(ArcElement, Tooltip)
 
-export default function DonutChartCard({ id }: { id: number }) {
+export default function DonutChartCard({ id }: { id: string }) {
   const dispatch = useDispatch<AppDispatch>()
-  const card = useSelector((s: RootState) => s.dashboard.active.dashboard.structure.cards)[id]
+  const card = useSelector((s: RootState) => s.dashboard.active.dashboard.structure.cards.find(c => c.id === id))
   const dashboard = useSelector((s: RootState) => s.dashboard.active.dashboard)
   const linkedSheets = dashboard.structure.sheets ?? []
 
@@ -31,6 +31,7 @@ export default function DonutChartCard({ id }: { id: number }) {
 
   const [dialogOpen, setDialogOpen] = useState(false)
   const configured = sheetId && labelCol && valueCol
+  if (!card) return null
 
   const updateStore = (patch: Record<string, any>) => {
     dispatch(update_card({
@@ -84,7 +85,7 @@ export default function DonutChartCard({ id }: { id: number }) {
         {configDialog}
         <IconChartPie size={24} className="text-support-600" />
         <p className="text-xs text-support-500">No chart configured</p>
-        <button className="text-xs text-primary-400 hover:text-primary-300 rounded focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:outline-none" onClick={() => setDialogOpen(true)}>Configure</button>
+        <button className="text-xs text-primary-400 hover:text-primary-300 rounded cursor-pointer focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:outline-none" onClick={() => setDialogOpen(true)}>Configure</button>
       </div>
     )
   }
@@ -94,7 +95,7 @@ export default function DonutChartCard({ id }: { id: number }) {
       <div className="p-4 h-full flex flex-col items-center justify-center gap-2">
         {configDialog}
         <p className="text-sm text-support-500">No numeric data</p>
-        <button className="text-xs text-primary-400 hover:text-primary-300 rounded focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:outline-none" onClick={() => setDialogOpen(true)}>Reconfigure</button>
+        <button className="text-xs text-primary-400 hover:text-primary-300 rounded cursor-pointer focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:outline-none" onClick={() => setDialogOpen(true)}>Reconfigure</button>
       </div>
     )
   }

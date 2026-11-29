@@ -1,17 +1,17 @@
 import { ActionReducerMapBuilder, createAsyncThunk } from '@reduxjs/toolkit'
 import { Dashboard, dashboards_storage } from '../..'
 import { Channel, invoke } from '@tauri-apps/api/core'
+import { notifySyncPush } from '../../../../lib/sync'
 
 export let delete_card = createAsyncThunk(
   'dashboard/delete_card',
-  async (payload: { id: number }, api) => {
+  async (payload: { id: string }, api) => {
     let { id } = payload
     let state = api.getState() as { dashboard: dashboards_storage }
     let dashboard = structuredClone(state.dashboard.active.dashboard)
 
     let filtered_cards = dashboard.structure.cards
-      .filter((_, index) => index !== id)
-      .map((card, index) => ({ ...card, id: index }))
+      .filter((card) => card.id !== id)
 
     dashboard.structure = { ...dashboard.structure, cards: filtered_cards }
 
@@ -21,6 +21,7 @@ export let delete_card = createAsyncThunk(
         payload: { command: 'update', item: dashboard },
         channel
       })
+      notifySyncPush()
     } catch (err) {
       return api.rejectWithValue('Failed to delete card: ' + err)
     }

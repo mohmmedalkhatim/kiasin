@@ -1,10 +1,10 @@
 import { memo } from "react"
 import { Link } from "react-router-dom"
-import { IconPin, IconPinFilled, IconTrash } from "@tabler/icons-react"
+import { IconPin, IconPinFilled, IconTrash, IconCopy } from "@tabler/icons-react"
 import type { DashboardCardProps } from "../types"
 import TagButton from "../TagButton"
 
-const DashboardCard = memo(function DashboardCard({ area, pinned, onPin, onDelete, categories, dashCats, onTag, tagPopoverOpen, onTagPopover }: DashboardCardProps) {
+const DashboardCard = memo(function DashboardCard({ area, pinned, onPin, onDelete, onDuplicate, categories, dashCats, onTag, tagPopoverOpen, onTagPopover }: DashboardCardProps) {
   return (
     <div className="rounded-lg border border-border-main group/card duration-150 hover:shadow-lg hover:shadow-dark-900/30 flex flex-col">
       <Link to={`/dashboard/${area.id}`} viewTransition className="flex-1 p-4 pb-2">
@@ -26,6 +26,13 @@ const DashboardCard = memo(function DashboardCard({ area, pinned, onPin, onDelet
           open={tagPopoverOpen}
           onToggle={onTagPopover}
         />
+        <button
+          onClick={() => onDuplicate(area)}
+          className="p-1.5 rounded-md text-support-600 hover:text-support-300 hover:bg-hover-main transition-all duration-100"
+          aria-label="Duplicate"
+        >
+          <IconCopy size={14} />
+        </button>
         <button
           onClick={() => onPin(area.id)}
           className={`p-1.5 rounded-md transition-all duration-100 ${

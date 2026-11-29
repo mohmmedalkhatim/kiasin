@@ -22,9 +22,9 @@ function columnSum(rows: any[][], columns: { name: string }[], colName: string):
   return nums.reduce((a, b) => a + b, 0)
 }
 
-export default function ComparisonCard({ id }: { id: number }) {
+export default function ComparisonCard({ id }: { id: string }) {
   const dispatch = useDispatch<AppDispatch>()
-  const card = useSelector((s: RootState) => s.dashboard.active.dashboard.structure.cards)[id]
+  const card = useSelector((s: RootState) => s.dashboard.active.dashboard.structure.cards.find(c => c.id === id))
   const dashboard = useSelector((s: RootState) => s.dashboard.active.dashboard)
   const linkedSheets = dashboard.structure.sheets ?? []
 
@@ -38,6 +38,7 @@ export default function ComparisonCard({ id }: { id: number }) {
 
   const [dialogOpen, setDialogOpen] = useState(false)
   const configured = sheetIdA && sheetIdB && colA && colB
+  if (!card) return null
 
   const updateStore = (patch: Record<string, any>) => {
     dispatch(update_card({

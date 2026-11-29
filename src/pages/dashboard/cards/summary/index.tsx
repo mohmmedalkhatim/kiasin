@@ -14,9 +14,9 @@ function formatValue(n: number): string {
   return Number.isInteger(n) ? String(n) : n.toFixed(2)
 }
 
-export default function SummaryCard({ id }: { id: number }) {
+export default function SummaryCard({ id }: { id: string }) {
   const dispatch = useDispatch<AppDispatch>()
-  const card = useSelector((s: RootState) => s.dashboard.active.dashboard.structure.cards)[id]
+  const card = useSelector((s: RootState) => s.dashboard.active.dashboard.structure.cards.find(c => c.id === id))
   const dashboard = useSelector((s: RootState) => s.dashboard.active.dashboard)
   const linkedSheets = dashboard.structure.sheets ?? []
 
@@ -27,6 +27,7 @@ export default function SummaryCard({ id }: { id: number }) {
 
   const [dialogOpen, setDialogOpen] = useState(false)
   const configured = sheetId && columnName
+  if (!card) return null
 
   const stats = useMemo(() => {
     if (!columnName || rows.length === 0) return null

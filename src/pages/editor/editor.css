@@ -1,0 +1,565 @@
+.tiptap-editor {
+  outline: none;
+  min-height: calc(100vh - 12rem);
+  padding: 35px 50px;
+  font-family: 'Merriweather', 'Georgia', serif;
+  font-weight: 300;
+  font-size: 16px;
+  line-height: 2rem;
+  color: var(--color-support-200);
+  caret-color: var(--color-primary-400);
+  text-align: left;
+}
+
+.tiptap-editor > *:first-child {
+  margin-top: 0;
+}
+
+.tiptap-editor h1 {
+  font-family: inherit;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  margin: 2em 0 0.6em;
+  color: var(--color-support-100);
+}
+
+.tiptap-editor h2 {
+  font-family: inherit;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  margin: 1.75em 0 0.5em;
+  color: var(--color-support-100);
+}
+
+.tiptap-editor h3 {
+  font-family: inherit;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 1.5em 0 0.4em;
+  color: var(--color-support-100);
+}
+
+.tiptap-editor p {
+  margin: 0 0 10px;
+}
+
+.tiptap-editor ul {
+  list-style: disc;
+  padding-left: 1.75em;
+  margin: 0.75em 0;
+}
+
+.tiptap-editor ol {
+  list-style: decimal;
+  padding-left: 1.75em;
+  margin: 0.75em 0;
+}
+
+.tiptap-editor li {
+  margin: 0.25em 0;
+}
+
+.tiptap-editor li p {
+  margin: 0;
+}
+
+.tiptap-editor li::marker {
+  color: var(--color-support-600);
+}
+
+.tiptap-editor blockquote {
+  border-left: 3px solid var(--color-primary-700);
+  padding: 0.25em 0 0.25em 1.5em;
+  margin: 1.5em 0;
+  color: var(--color-support-400);
+  font-style: italic;
+}
+
+.tiptap-editor blockquote p {
+  margin: 0.35em 0;
+}
+
+.tiptap-editor pre {
+  background: #0c0c0d;
+  border: 1px solid var(--color-border-main);
+  border-radius: 0.625rem;
+  padding: 0;
+  margin: 1.5em 0;
+  overflow: hidden;
+  font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+}
+
+.tiptap-editor pre code {
+  display: block;
+  background: none;
+  padding: 1em 1.25em;
+  border: none;
+  font-size: inherit;
+  color: var(--color-support-300);
+  overflow-x: auto;
+}
+
+.code-block-wrapper {
+  position: relative;
+}
+
+.code-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.375rem 0.75rem;
+  border-bottom: 1px solid var(--color-border-main);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.code-block-lang-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  background: transparent;
+  color: var(--color-support-500);
+  border: none;
+  cursor: pointer;
+  outline: none;
+  padding: 3px 6px;
+  border-radius: 4px;
+  transition: background-color 0.1s, color 0.1s;
+}
+
+.code-block-lang-btn:hover {
+  background: var(--color-hover-strong);
+  color: var(--color-support-300);
+}
+
+.code-block-dropdown {
+  position: fixed;
+  width: 160px;
+  background: #111112;
+  border: 1px solid var(--color-border-main);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  z-index: 50;
+  overflow: hidden;
+}
+
+.code-block-dropdown-search {
+  padding: 6px;
+  border-bottom: 1px solid var(--color-border-main);
+}
+
+.code-block-dropdown-input {
+  width: 100%;
+  height: 26px;
+  padding: 0 8px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  background: var(--color-hover-subtle);
+  border: none;
+  border-radius: 4px;
+  outline: none;
+  color: var(--color-support-200);
+}
+
+.code-block-dropdown-input::placeholder {
+  color: var(--color-support-600);
+}
+
+.code-block-dropdown-input:focus {
+  background: var(--color-hover-main);
+}
+
+.code-block-dropdown-list {
+  max-height: 180px;
+  overflow-y: auto;
+  padding: 3px;
+}
+
+.code-block-dropdown-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 5px 8px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--color-support-400);
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.08s, color 0.08s;
+}
+
+.code-block-dropdown-item:hover {
+  background: var(--color-hover-strong);
+  color: var(--color-support-100);
+}
+
+.code-block-dropdown-item.active {
+  color: var(--color-primary-400);
+  background: rgba(71, 152, 209, 0.1);
+}
+
+.code-block-dropdown-empty {
+  padding: 8px;
+  font-size: 11px;
+  color: var(--color-support-600);
+  font-style: italic;
+  text-align: center;
+}
+
+.code-block-copy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--color-support-600);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s, background-color 0.1s, color 0.1s;
+}
+
+.code-block-wrapper:hover .code-block-copy,
+.group:hover .code-block-copy {
+  opacity: 1;
+}
+
+.code-block-copy:hover {
+  background: var(--color-hover-strong);
+  color: var(--color-support-200);
+}
+
+.tiptap-editor code {
+  background: rgba(255, 255, 255, 0.06);
+  padding: 0.2em 0.45em;
+  border-radius: 0.3rem;
+  font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+  font-size: 0.825em;
+  color: var(--color-primary-300);
+  border: 1px solid var(--color-border-main);
+}
+
+.tiptap-editor hr {
+  border: none;
+  border-top: 1px solid var(--color-border-main);
+  margin: 2.5em 0;
+}
+
+.tiptap-editor a {
+  color: var(--color-primary-400);
+  text-decoration: underline;
+  text-decoration-color: var(--color-primary-800);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  cursor: pointer;
+  transition: text-decoration-color 150ms;
+}
+
+.tiptap-editor a:hover {
+  color: var(--color-primary-300);
+  text-decoration-color: var(--color-primary-400);
+}
+
+.tiptap-editor img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  margin: 1.5em 0;
+}
+
+.tiptap-editor img.ProseMirror-selectednode {
+  outline: 2px solid var(--color-primary-600);
+  outline-offset: 2px;
+  border-radius: 0.5rem;
+}
+
+.tiptap-editor mark {
+  background-color: var(--color-warning-400);
+  color: var(--color-dark-900);
+  border-radius: 0.2em;
+  padding: 0.05em 0.2em;
+  box-decoration-break: clone;
+}
+
+.tiptap-editor p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: var(--color-support-700);
+  pointer-events: none;
+  height: 0;
+  font-style: italic;
+}
+
+/* Selection highlight — Wordcraft style */
+.tiptap-editor ::selection {
+  background: rgba(71, 152, 209, 0.25);
+}
+
+/* Task list */
+.tiptap-editor ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0;
+}
+
+.tiptap-editor ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625em;
+  padding: 0.15em 0;
+}
+
+.tiptap-editor ul[data-type="taskList"] li label {
+  margin-top: 0.3em;
+  display: flex;
+  align-items: center;
+}
+
+.tiptap-editor ul[data-type="taskList"] li label input[type="checkbox"] {
+  appearance: none;
+  width: 1.125em;
+  height: 1.125em;
+  border: 1.5px solid var(--color-support-600);
+  border-radius: 0.25em;
+  cursor: pointer;
+  transition: background-color 150ms, border-color 150ms;
+  position: relative;
+}
+
+.tiptap-editor ul[data-type="taskList"] li label input[type="checkbox"]:checked {
+  background-color: var(--color-primary-700);
+  border-color: var(--color-primary-700);
+}
+
+.tiptap-editor ul[data-type="taskList"] li label input[type="checkbox"]:checked::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 1px;
+  width: 5px;
+  height: 9px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.tiptap-editor ul[data-type="taskList"] li[data-checked="true"] > div {
+  text-decoration: line-through;
+  color: var(--color-support-600);
+}
+
+.tiptap-editor ul[data-type="taskList"] li > div {
+  flex: 1;
+}
+
+/* Table */
+.tiptap-editor .tableWrapper {
+  overflow-x: auto;
+  margin: 1.5em 0;
+  border: 1px solid var(--color-border-main);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.tiptap-editor table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.tiptap-editor th,
+.tiptap-editor td {
+  border: 1px solid var(--color-border-main);
+  padding: 0.625em 0.875em;
+  min-width: 6em;
+  vertical-align: top;
+  text-align: left;
+  font-family: system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.tiptap-editor th {
+  background: var(--color-hover-main);
+  font-weight: 600;
+  color: var(--color-support-100);
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.tiptap-editor .selectedCell {
+  background: rgba(71, 152, 209, 0.1);
+}
+
+.tiptap-editor .column-resize-handle {
+  position: absolute;
+  right: -2px;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--color-primary-600);
+  cursor: col-resize;
+  pointer-events: auto;
+  z-index: 20;
+}
+
+.tiptap-editor.resize-cursor {
+  cursor: col-resize;
+}
+
+/* Syntax highlighting */
+.tiptap-editor .hljs-keyword,
+.tiptap-editor .hljs-selector-tag { color: var(--color-primary-400); }
+.tiptap-editor .hljs-string,
+.tiptap-editor .hljs-addition { color: var(--color-success-400); }
+.tiptap-editor .hljs-comment,
+.tiptap-editor .hljs-meta { color: var(--color-support-600); font-style: italic; }
+.tiptap-editor .hljs-number,
+.tiptap-editor .hljs-literal { color: var(--color-warning-400); }
+.tiptap-editor .hljs-title,
+.tiptap-editor .hljs-section { color: var(--color-info-400); }
+.tiptap-editor .hljs-built_in { color: var(--color-primary-300); }
+.tiptap-editor .hljs-attr,
+.tiptap-editor .hljs-attribute { color: var(--color-warning-300); }
+.tiptap-editor .hljs-tag,
+.tiptap-editor .hljs-name,
+.tiptap-editor .hljs-deletion { color: var(--color-danger-400); }
+.tiptap-editor .hljs-type,
+.tiptap-editor .hljs-class { color: var(--color-primary-200); }
+.tiptap-editor .hljs-variable,
+.tiptap-editor .hljs-template-variable { color: var(--color-support-200); }
+.tiptap-editor .hljs-operator,
+.tiptap-editor .hljs-punctuation { color: var(--color-support-400); }
+.tiptap-editor .hljs-regexp { color: var(--color-danger-300); }
+.tiptap-editor .hljs-symbol { color: var(--color-success-300); }
+
+.tiptap-editor .code-block-wrapper {
+  position: relative;
+}
+
+.tiptap-editor.drag-over {
+  outline: 2px dashed var(--color-primary-600);
+  outline-offset: -2px;
+}
+
+/* Wordcraft-style sidebar */
+.wc-sidebar {
+  width: 320px;
+  border-left: 1px solid var(--color-support-800);
+  overflow-y: auto;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+}
+
+.wc-sidebar-section {
+  padding: 16px 24px;
+}
+
+.wc-sidebar-title {
+  font-weight: 600;
+  color: var(--color-support-400);
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--color-support-800);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.wc-sidebar-subtitle {
+  font-style: italic;
+  color: var(--color-support-500);
+  padding: 6px 0;
+  font-size: 12px;
+}
+
+.wc-btn {
+  color: var(--color-primary-400);
+  padding: 5px 14px;
+  font-weight: 500;
+  border: none;
+  border-radius: 4px;
+  background-color: transparent;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1.4;
+  user-select: none;
+  transition: background-color 0.05s, color 0.05s;
+  letter-spacing: 0.5px;
+}
+
+.wc-btn:hover {
+  background-color: var(--color-primary-900);
+  color: var(--color-primary-300);
+}
+
+.wc-btn:disabled {
+  color: var(--color-support-600);
+  pointer-events: none;
+}
+
+.wc-btn-sm {
+  padding: 3px 10px;
+  font-size: 11px;
+}
+
+.wc-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-support-400);
+  cursor: pointer;
+  transition: background-color 0.1s, color 0.1s;
+}
+
+.wc-icon-btn:hover {
+  background-color: var(--color-hover-strong);
+  color: var(--color-support-100);
+}
+
+.wc-icon-btn:active {
+  transform: scale(0.95);
+}
+
+.wc-link-btn {
+  font-size: 13px;
+  line-height: 1.5;
+  letter-spacing: 0.2px;
+  display: inline-block;
+  text-decoration: underline;
+  cursor: pointer;
+  color: var(--color-primary-400);
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.wc-link-btn:hover {
+  color: var(--color-primary-300);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tiptap-editor,
+  .tiptap-editor * {
+    transition: none !important;
+  }
+}

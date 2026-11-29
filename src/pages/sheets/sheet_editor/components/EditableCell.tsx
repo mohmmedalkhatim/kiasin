@@ -112,7 +112,7 @@ function EditableCell({
           setError(null);
         }}
         onKeyDown={(e) => {
-          if (e.key === "Enter") commit();
+          if (e.key === "Enter" && !e.nativeEvent.isComposing) commit();
           if (e.key === "Escape") cancel();
         }}
         onBlur={commit}

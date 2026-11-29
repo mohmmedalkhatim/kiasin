@@ -22,9 +22,9 @@ function genId() {
   return Math.random().toString(36).slice(2, 10)
 }
 
-export default function TodoCard({ id }: { id: number }) {
+export default function TodoCard({ id }: { id: string }) {
   const dispatch = useDispatch<AppDispatch>()
-  const card = useSelector((s: RootState) => s.dashboard.active.dashboard.structure.cards)[id]
+  const card = useSelector((s: RootState) => s.dashboard.active.dashboard.structure.cards.find(c => c.id === id))
 
   const todos: TodoItem[] = card?.store?.todos ?? []
   const label = card?.store?.label ?? ""
@@ -32,6 +32,7 @@ export default function TodoCard({ id }: { id: number }) {
   const [draft, setDraft] = useState("")
   const [settingsOpen, setSettingsOpen] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  if (!card) return null
 
   const updateTodos = (next: TodoItem[]) => {
     dispatch(update_card({
@@ -161,7 +162,7 @@ export default function TodoCard({ id }: { id: number }) {
             placeholder="Add a task..."
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter") addTodo() }}
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) addTodo() }}
           />
           <button
             className="p-1.5 rounded-md text-support-500 hover:text-primary-400 hover:bg-hover-strong transition-colors disabled:opacity-30 disabled:pointer-events-none cursor-pointer"

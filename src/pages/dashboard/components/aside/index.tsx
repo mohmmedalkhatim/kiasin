@@ -84,7 +84,7 @@ function CardPanel() {
                       key={item.id}
                       card={item}
                       id={item.id}
-                      onDelete={() => dispatch(delete_card({ id: i }))}
+                      onDelete={() => dispatch(delete_card({ id: item.id }))}
                       style={{
                         transition: open
                           ? `opacity 200ms cubic-bezier(0.16,1,0.3,1) ${i * 40}ms, transform 200ms cubic-bezier(0.16,1,0.3,1) ${i * 40}ms`

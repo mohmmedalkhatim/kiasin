@@ -75,7 +75,7 @@ function DashboardHeader({ setDense }: headerProps) {
                                 value={draft}
                                 onChange={e => setDraft(e.target.value)}
                                 onKeyDown={e => {
-                                    if (e.key === 'Enter') commitName()
+                                    if (e.key === 'Enter' && !e.nativeEvent.isComposing) commitName()
                                     if (e.key === 'Escape') { setDraft(name); setEditing(false) }
                                 }}
                                 autoFocus
@@ -242,15 +242,14 @@ let SheetsLinkingPopover = ({state, setState}: {state: boolean, setState: Dispat
   const linkedSheets = dashboard.structure.sheets ?? []
 
   const linkSheet = async (val: string) => {
-    const id = Number(val)
-    if (linkedSheets.includes(id)) return
-    const nextSheets = [...linkedSheets, id]
+    if (linkedSheets.includes(val)) return
+    const nextSheets = [...linkedSheets, val]
     const next = {...dashboard, structure: {...dashboard.structure, sheets: nextSheets}}
     await dispatch(update(next))
     dispatch(dashboards.actions.update_active(next))
   }
 
-  const unlinkSheet = async (id: number) => {
+  const unlinkSheet = async (id: string) => {
     const nextSheets = linkedSheets.filter(s => s !== id)
     const next = {...dashboard, structure: {...dashboard.structure, sheets: nextSheets}}
     await dispatch(update(next))
@@ -258,8 +257,8 @@ let SheetsLinkingPopover = ({state, setState}: {state: boolean, setState: Dispat
   }
 
   const unlinkedOptions = list
-    .filter(s => s.id != null && !linkedSheets.includes(s.id))
-    .map(s => ({label: s.name, value: String(s.id)}))
+    .filter(s => s.id != null && !linkedSheets.includes(s.id!))
+    .map(s => ({label: s.name, value: s.id!}))
 
   if (!state) return null
 

@@ -20,7 +20,7 @@ export interface SheetData {
   sheet: Sheet | null
 }
 
-export function useSheetData(sheetId: number | undefined): SheetData & { loading: boolean } {
+export function useSheetData(sheetId: string | undefined): SheetData & { loading: boolean } {
   const [data, setData] = useState<SheetData>({ columns: [], rows: [], sheet: null })
   const [loading, setLoading] = useState(true)
   const revision = useSelector((s: RootState) => s.database.revision)

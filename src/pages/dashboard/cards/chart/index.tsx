@@ -18,10 +18,11 @@ const CHART_TYPES: { label: string; value: string }[] = [
   { label: 'Pie', value: 'pie' },
 ]
 
-export default function ChartCard({ id }: { id: number }) {
+export default function ChartCard({ id }: { id: string }) {
   const dispatch = useDispatch<AppDispatch>()
-  const card = useSelector((s: RootState) => s.dashboard.active.dashboard.structure.cards)[id]
+  const card = useSelector((s: RootState) => s.dashboard.active.dashboard.structure.cards.find(c => c.id === id))
   const dashboard = useSelector((s: RootState) => s.dashboard.active.dashboard)
+  const editing = useSelector((s: RootState) => s.dashboard.active.edit)
   const linkedSheets = dashboard.structure.sheets ?? []
 
   const sheetId = card?.store?.sheetId
@@ -33,6 +34,7 @@ export default function ChartCard({ id }: { id: number }) {
   const [configuring, setConfiguring] = useState(!sheetId || !columnName)
   const chartRef = useRef<HTMLDivElement>(null)
   const chartInstance = useRef<ApexCharts | null>(null)
+  if (!card) return null
 
   const updateStore = (patch: Record<string, any>) => {
     dispatch(update_card({
@@ -122,6 +124,14 @@ export default function ChartCard({ id }: { id: number }) {
   }, [chartData, chartType, configuring, columnName])
 
   if (configuring || !sheetId || !columnName) {
+    if (!editing) {
+      return (
+        <div className="p-4 flex flex-col items-center justify-center gap-3 h-full">
+          <IconChartBar size={24} className="text-support-600" />
+          <p className="text-xs text-support-500">No chart configured</p>
+        </div>
+      )
+    }
     return (
       <div className="p-4 flex flex-col gap-3 h-full">
         <div className="flex items-center gap-2 text-sm font-medium text-support-300">

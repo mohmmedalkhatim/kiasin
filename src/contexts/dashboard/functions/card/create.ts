@@ -9,7 +9,7 @@ let create_card_state = ({
   rows = 1,
   store,
 }: {
-  id: number
+  id: string
   type: Card['type']
   columns?: number
   rows?: number
@@ -39,7 +39,7 @@ export let create_card = createAsyncThunk(
     let { dashboard } = api.getState() as { dashboard: dashboards_storage }
     let { structure } = dashboard.active.dashboard
     let card = create_card_state({
-      id: structure.cards.length,
+      id: crypto.randomUUID(),
       type,
       columns,
       rows,

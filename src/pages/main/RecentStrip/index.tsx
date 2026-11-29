@@ -6,7 +6,7 @@ import type { Category } from "../../../lib/storage"
 export default function RecentStrip({ dashboards, categories, dashboardCategories }: {
   dashboards: Dashboard[]
   categories: Category[]
-  dashboardCategories: Record<number, string[]>
+  dashboardCategories: Record<string, string[]>
 }) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const [canScrollLeft, setCanScrollLeft] = useState(false)

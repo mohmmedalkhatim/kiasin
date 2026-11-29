@@ -6,7 +6,7 @@ import CardController from './card_controller';
 import * as motion from "motion/react-client"
 
 interface CardContainerProps {
-  id: number,
+  id: string,
   columns: number,
   rows?: number,
 };

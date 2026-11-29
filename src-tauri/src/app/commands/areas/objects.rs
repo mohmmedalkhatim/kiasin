@@ -3,7 +3,7 @@ use serde_json::Value;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Area {
-    pub id: Option<i32>,
+    pub id: Option<String>,
     pub name: Option<String>,
     pub description: Option<String>,
     pub structure: Option<Value>,
@@ -13,6 +13,6 @@ pub struct Area {
 pub struct Payload {
     pub command: String,
     pub item: Option<Area>,
-    pub ids: Option<Vec<i32>>,
-    pub id: Option<i32>,
+    pub ids: Option<Vec<String>>,
+    pub id: Option<String>,
 }

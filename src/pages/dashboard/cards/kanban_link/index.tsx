@@ -1,25 +1,25 @@
 import { useSelector, useDispatch } from "react-redux"
 import { AppDispatch, RootState } from "../../../../contexts/store"
-import { IconLayoutKanban, IconPlus, IconSettings, IconX } from "@tabler/icons-react"
-import { useEffect, useState } from "react"
+import { IconLayoutKanban, IconX } from "@tabler/icons-react"
+import { useEffect, useState, useMemo } from "react"
 import { Dialog } from "../../../../components/Dialog"
 import { update_card } from "../../../../contexts/dashboard/functions/card/update"
 import { Link } from "react-router-dom"
 import { Channel, invoke } from "@tauri-apps/api/core"
 import type { Sheet } from "../../../../contexts/sheets/objects"
+import { isKanbanSheet } from "./isKanbanSheet"
+import { KanbanLinkHeader } from "./KanbanLinkHeader"
+import { BoardPicker } from "./BoardPicker"
 
-function isKanbanSheet(sheet: Sheet): boolean {
-    try { return JSON.parse(sheet.description)?.kanban === true } catch { return false }
-}
-
-export default function KanbanLinkCard({ id }: { id: number }) {
+export default function KanbanLinkCard({ id }: { id: string }) {
     const dispatch = useDispatch<AppDispatch>()
-    const card = useSelector((root: RootState) => root.dashboard.active.dashboard.structure.cards)[id]
+    const cards = useSelector((root: RootState) => root.dashboard.active.dashboard.structure.cards)
+    const card = cards.find(c => c.id === id)
     const [open, setOpen] = useState(false)
     const [allBoards, setAllBoards] = useState<Sheet[]>([])
     const [linkedBoards, setLinkedBoards] = useState<Sheet[]>([])
 
-    const linkedIds: number[] = card?.store?.list ?? []
+    const linkedIds: string[] = card?.store?.list ?? []
 
     useEffect(() => {
         let cancelled = false
@@ -34,17 +34,26 @@ export default function KanbanLinkCard({ id }: { id: number }) {
         return () => { cancelled = true }
     }, [open, linkedIds.join(",")])
 
+    const [kanbanSearch, setKanbanSearch] = useState("")
+
     const availableBoards = allBoards.filter(b => !linkedIds.includes(b.id!))
 
-    const updateList = (newList: number[]) => {
+    const filteredLinkedBoards = useMemo(() => {
+        if (!kanbanSearch.trim()) return linkedBoards
+        let q = kanbanSearch.toLowerCase()
+        return linkedBoards.filter(b => b.name.toLowerCase().includes(q))
+    }, [linkedBoards, kanbanSearch])
+
+    const updateList = (newList: string[]) => {
+        if (!card) return
         dispatch(update_card({
             index: id,
             card: { ...card, store: { ...card.store, list: newList } },
         }))
     }
 
-    const addBoard = (boardId: number) => updateList([...linkedIds, boardId])
-    const removeBoard = (boardId: number) => updateList(linkedIds.filter(i => i !== boardId))
+    const addBoard = (boardId: string) => updateList([...linkedIds, boardId])
+    const removeBoard = (boardId: string) => updateList(linkedIds.filter(i => i !== boardId))
 
     if (!card) return null
 
@@ -95,18 +104,14 @@ export default function KanbanLinkCard({ id }: { id: number }) {
                     <BoardPicker boards={availableBoards} onAdd={addBoard} />
                 </div>
             </Dialog>
-            <div className="flex items-center justify-between px-3 py-2 border-b border-border-main">
-                <span className="text-xs font-medium text-support-400 truncate">Kanban</span>
-                <button
-                    className="p-2 rounded text-support-600 opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 hover:text-support-300 hover:bg-hover-main focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:outline-none"
-                    onClick={() => setOpen(true)}
-                    aria-label="Manage linked boards"
-                >
-                    <IconSettings size={14} />
-                </button>
-            </div>
+            <KanbanLinkHeader
+                onSettings={() => setOpen(true)}
+                count={linkedBoards.length}
+                search={kanbanSearch}
+                onSearch={setKanbanSearch}
+            />
             <div className="flex-1 overflow-y-auto p-2 min-h-0 flex flex-col gap-0.5">
-                {linkedBoards.map(b => (
+                {filteredLinkedBoards.map(b => (
                     <Link
                         key={b.id}
                         to={`/kanban/${b.id}`}
@@ -117,28 +122,10 @@ export default function KanbanLinkCard({ id }: { id: number }) {
                         <span className="truncate">{b.name}</span>
                     </Link>
                 ))}
+                {kanbanSearch.trim() && filteredLinkedBoards.length === 0 && (
+                    <p className="text-[11px] text-support-600 text-center py-3">No matches</p>
+                )}
             </div>
-        </div>
-    )
-}
-
-function BoardPicker({ boards, onAdd }: { boards: Sheet[]; onAdd: (id: number) => void }) {
-    if (boards.length === 0) {
-        return <p className="text-xs text-support-500 px-2">No more boards available to link.</p>
-    }
-    return (
-        <div className="flex flex-col gap-1">
-            <span className="text-[10px] text-support-600 uppercase tracking-wide">Available</span>
-            {boards.map(b => (
-                <button
-                    key={b.id}
-                    className="flex items-center gap-2 px-2 py-1.5 rounded text-sm text-left hover:bg-hover-main transition-colors duration-100"
-                    onClick={() => onAdd(b.id!)}
-                >
-                    <IconPlus size={14} className="text-support-500 shrink-0" />
-                    <span className="truncate">{b.name}</span>
-                </button>
-            ))}
         </div>
     )
 }

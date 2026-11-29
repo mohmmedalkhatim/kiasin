@@ -17,13 +17,13 @@ import {
   Filler,
   Tooltip,
 } from 'chart.js'
-import { CHART_ACCENT, CHART_GRID, CHART_POINT, CHART_TICK, CHART_TICK_MUTED, CHART_TOOLTIP, withAlpha } from '../chartTheme'
+import { CHART_ACCENT, CHART_GRID, CHART_POINT, CHART_TICK_MUTED, CHART_TOOLTIP, withAlpha } from '../chartTheme'
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip)
 
-export default function AreaChartCard({ id }: { id: number }) {
+export default function AreaChartCard({ id }: { id: string }) {
   const dispatch = useDispatch<AppDispatch>()
-  const card = useSelector((s: RootState) => s.dashboard.active.dashboard.structure.cards)[id]
+  const card = useSelector((s: RootState) => s.dashboard.active.dashboard.structure.cards.find(c => c.id === id))
   const dashboard = useSelector((s: RootState) => s.dashboard.active.dashboard)
   const linkedSheets = dashboard.structure.sheets ?? []
 
@@ -35,6 +35,7 @@ export default function AreaChartCard({ id }: { id: number }) {
 
   const [dialogOpen, setDialogOpen] = useState(false)
   const configured = sheetId && labelCol && valueCol
+  if (!card) return null
 
   const updateStore = (patch: Record<string, any>) => {
     dispatch(update_card({
@@ -86,7 +87,7 @@ export default function AreaChartCard({ id }: { id: number }) {
         {configDialog}
         <IconChartAreaLine size={24} className="text-support-600" />
         <p className="text-xs text-support-500">No chart configured</p>
-        <button className="text-xs text-primary-400 hover:text-primary-300 rounded focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:outline-none" onClick={() => setDialogOpen(true)}>Configure</button>
+        <button className="text-xs text-primary-400 hover:text-primary-300 rounded cursor-pointer focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:outline-none" onClick={() => setDialogOpen(true)}>Configure</button>
       </div>
     )
   }
@@ -96,7 +97,7 @@ export default function AreaChartCard({ id }: { id: number }) {
       <div className="p-4 h-full flex flex-col items-center justify-center gap-2">
         {configDialog}
         <p className="text-sm text-support-500">No numeric data</p>
-        <button className="text-xs text-primary-400 hover:text-primary-300 rounded focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:outline-none" onClick={() => setDialogOpen(true)}>Reconfigure</button>
+        <button className="text-xs text-primary-400 hover:text-primary-300 rounded cursor-pointer focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:outline-none" onClick={() => setDialogOpen(true)}>Reconfigure</button>
       </div>
     )
   }

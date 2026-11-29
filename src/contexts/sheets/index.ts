@@ -1,8 +1,9 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 import { create_table_thunk_builder } from './functions/create'
 import { Sheet } from './objects'
-import { retrieve_table_thunk_builder } from './functions/retiveve'
+import { retrieve_table_thunk_builder } from './functions/retrieve'
 import { update_table_thunk_builder } from './functions/update'
+import { delete_table_thunk_builder } from './functions/delete'
 
 export interface SheetStore {
   active:Sheet | null
@@ -36,6 +37,7 @@ let databases = createSlice({
     create_table_thunk_builder(builder)
     retrieve_table_thunk_builder(builder)
     update_table_thunk_builder(builder)
+    delete_table_thunk_builder(builder)
   }
 })
 

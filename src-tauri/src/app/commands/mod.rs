@@ -1,7 +1,10 @@
 mod areas;
+mod note_props;
 mod notes;
 mod sheets;
 mod windows;
 pub use areas::areas_control;
+pub use note_props::note_props_control;
+pub use notes::notes_control;
 pub use sheets::sheets_control;
 pub use windows::window_control;

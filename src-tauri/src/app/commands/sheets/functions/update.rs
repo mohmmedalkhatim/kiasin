@@ -9,7 +9,7 @@ pub async fn update_sheet(data: objects::Sheet, db: &DatabaseConnection) -> Resu
     let file = BASE64_STANDARD.decode(data.file.unwrap()).map_err(|err| err.to_string())?;
     let id = data.id.unwrap();
     let active = ActiveModel {
-        id: Set(id),
+        id: Set(id.clone()),
         name: Set(data.name),
         description: Set(data.description),
         file: Set(Some(file)),

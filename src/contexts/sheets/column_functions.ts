@@ -281,7 +281,7 @@ function computeAggregate(
     case "count":
       return nums.length;
     case "median": {
-      const sorted = [...nums].sort((a, b) => a - b);
+      const sorted = nums.toSorted((a, b) => a - b);
       const mid = Math.floor(sorted.length / 2);
       return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
     }

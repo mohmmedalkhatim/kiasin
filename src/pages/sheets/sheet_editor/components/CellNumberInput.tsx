@@ -78,7 +78,7 @@ function CellNumberInput({
             allowNegative
             autoFocus
             onKeyDown={(e) => {
-              if (e.key === "Enter") commitAndClose();
+              if (e.key === "Enter" && !e.nativeEvent.isComposing) commitAndClose();
             }}
           />
           <div className="flex items-center justify-end gap-2 mt-2 pt-2 border-t border-border-subtle">

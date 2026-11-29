@@ -1,6 +1,7 @@
 import { ActionReducerMapBuilder, createAsyncThunk } from '@reduxjs/toolkit'
 import { Dashboard, dashboards_storage } from '..'
 import { Channel, invoke } from '@tauri-apps/api/core'
+import { notifySyncPush } from '../../../lib/sync'
 
 export let update = createAsyncThunk('dashboard/update', async (dashboard: Dashboard, api) => {
   let res = {} as Dashboard
@@ -12,6 +13,7 @@ export let update = createAsyncThunk('dashboard/update', async (dashboard: Dashb
       payload: { command: 'update', item: dashboard },
       channel
     })
+    notifySyncPush()
   } catch (err) {
     api.rejectWithValue('there is a problem retrieving a dashboard: ' + err)
   }

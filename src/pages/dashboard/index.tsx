@@ -7,7 +7,8 @@ import MainGrid from "./containers/main_gird"
 import { useParams } from "react-router-dom"
 import Aside from "./components/aside"
 import { useAsync } from "react-use"
-import { useState } from "react"
+import { useState, useEffect, useCallback } from "react"
+import { bumpRevision } from "../../contexts/sheets"
 import "./index.css"
 import DashboardHeader from "./Header"
 import { trackRecentDashboard } from "../../lib/storage"
@@ -18,15 +19,24 @@ function Dashboard() {
   let { edit, dashboard } = useSelector((state: RootState) => state.dashboard.active)
   let [ denseState, setDense ] = useState(false)
   useAsync(async () => {
-    if (dashboard.id !== Number(id)) {
-      dispatch(retrieve(Number(id)))
+    if (dashboard.id !== id) {
+      dispatch(retrieve(id!))
     } else {
       setDense(dashboard.structure.dense)
     }
-    trackRecentDashboard(Number(id))
+    trackRecentDashboard(id!)
   }, [dashboard.id, id])
 
-  if (dashboard.id !== Number(id)) {
+  const refresh = useCallback(() => dispatch(bumpRevision()), [dispatch])
+
+  useEffect(() => {
+    const interval = setInterval(refresh, 60_000)
+    const onFocus = () => refresh()
+    window.addEventListener("focus", onFocus)
+    return () => { clearInterval(interval); window.removeEventListener("focus", onFocus) }
+  }, [refresh])
+
+  if (dashboard.id !== id) {
     return (
       <main className="dashboard_container relative flex items-center justify-center h-screen">
         <div className="animate-pulse text-sm text-support-500">Loading…</div>
@@ -38,14 +48,14 @@ function Dashboard() {
     <main className="dashboard_container relative">
       <DashboardHeader setDense={setDense} />
       <MainGrid dense={denseState}>
-        {dashboard.structure.cards.map((item,index) => (
+        {dashboard.structure.cards.map((item) => (
           <CardContainer
             key={item.id}
             columns={item.size.columns}
             rows={item.size.rows}
-            id={item.id as never}
+            id={item.id}
           >
-            <CardContent type={item.type} id={index} />
+            <CardContent type={item.type} id={item.id} />
           </CardContainer>
         ))}
       </MainGrid>

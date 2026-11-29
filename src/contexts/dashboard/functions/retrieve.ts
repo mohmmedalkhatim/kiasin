@@ -4,7 +4,7 @@ import { Channel, invoke } from '@tauri-apps/api/core'
 
 export let retrieve = createAsyncThunk(
   'dashboard/retrieve',
-  async (id: number, api) => {
+  async (id: string, api) => {
     let res = {} as Dashboard
     try {
       let channel = new Channel<Dashboard[]>(state => {

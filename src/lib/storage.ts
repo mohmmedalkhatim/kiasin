@@ -1,7 +1,7 @@
 import { storage } from "../main"
 
 export interface RecentDashboard {
-  dashboardId: number
+  dashboardId: string
   timestamp: number
 }
 
@@ -30,7 +30,7 @@ export async function getRecentDashboards(): Promise<RecentDashboard[]> {
   return (await storage.get<RecentDashboard[]>(KEYS.recent)) ?? []
 }
 
-export async function trackRecentDashboard(dashboardId: number) {
+export async function trackRecentDashboard(dashboardId: string) {
   let recents = await getRecentDashboards()
   recents = recents.filter(r => r.dashboardId !== dashboardId)
   recents.unshift({ dashboardId, timestamp: Date.now() })
@@ -39,11 +39,11 @@ export async function trackRecentDashboard(dashboardId: number) {
   await storage.save()
 }
 
-export async function getPinnedDashboards(): Promise<number[]> {
-  return (await storage.get<number[]>(KEYS.pinned)) ?? []
+export async function getPinnedDashboards(): Promise<string[]> {
+  return (await storage.get<string[]>(KEYS.pinned)) ?? []
 }
 
-export async function togglePinDashboard(dashboardId: number): Promise<boolean> {
+export async function togglePinDashboard(dashboardId: string): Promise<boolean> {
   let pinned = await getPinnedDashboards()
   const isPinned = pinned.includes(dashboardId)
   if (isPinned) {
@@ -79,17 +79,17 @@ export async function deleteCategory(id: string) {
   await saveCategories(categories)
   const mapping = await getDashboardCategories()
   for (const dashboardId of Object.keys(mapping)) {
-    mapping[Number(dashboardId)] = mapping[Number(dashboardId)].filter(cid => cid !== id)
+    mapping[dashboardId] = mapping[dashboardId].filter(cid => cid !== id)
   }
   await storage.set(KEYS.dashboardCategories, mapping)
   await storage.save()
 }
 
-export async function getDashboardCategories(): Promise<Record<number, string[]>> {
-  return (await storage.get<Record<number, string[]>>(KEYS.dashboardCategories)) ?? {}
+export async function getDashboardCategories(): Promise<Record<string, string[]>> {
+  return (await storage.get<Record<string, string[]>>(KEYS.dashboardCategories)) ?? {}
 }
 
-export async function setDashboardCategory(dashboardId: number, categoryId: string) {
+export async function setDashboardCategory(dashboardId: string, categoryId: string) {
   const mapping = await getDashboardCategories()
   const current = mapping[dashboardId] ?? []
   if (current.includes(categoryId)) {

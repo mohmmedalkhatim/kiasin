@@ -7,9 +7,9 @@ export default function TagButton({ area, categories, dashCats, onTag, open, onT
   area: Dashboard
   categories: Category[]
   dashCats: string[]
-  onTag: (dashboardId: number, categoryId: string) => void
+  onTag: (dashboardId: string, categoryId: string) => void
   open: boolean
-  onToggle: (id: number | null) => void
+  onToggle: (id: string | null) => void
 }) {
   const popoverRef = useRef<HTMLDivElement>(null)
 

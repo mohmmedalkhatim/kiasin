@@ -9,11 +9,12 @@ export const CATEGORY_COLORS = [
 export interface DashboardCardProps {
   area: Dashboard
   pinned: boolean
-  onPin: (id: number) => void
+  onPin: (id: string) => void
   onDelete: (area: Dashboard) => void
+  onDuplicate: (area: Dashboard) => void
   categories: Category[]
   dashCats: string[]
-  onTag: (dashboardId: number, categoryId: string) => void
+  onTag: (dashboardId: string, categoryId: string) => void
   tagPopoverOpen: boolean
-  onTagPopover: (id: number | null) => void
+  onTagPopover: (id: string | null) => void
 }
