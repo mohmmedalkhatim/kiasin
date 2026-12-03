@@ -2,13 +2,9 @@ use sea_orm::DatabaseConnection;
 use sea_orm::sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 use std::str::FromStr;
 
-pub async fn database_connection_with_key(path: String, encryption_key: Option<&str>) -> DatabaseConnection {
-    database_connection_full(path, encryption_key, None).await
-}
-
 pub async fn database_connection_full(
     path: String,
-    encryption_key: Option<&str>,
+    _encryption_key: Option<&str>,
     crsqlite_ext: Option<&str>,
 ) -> DatabaseConnection {
     let mut opts = SqliteConnectOptions::from_str(&format!("sqlite://{}?mode=rwc", path))
