@@ -269,11 +269,19 @@ function FormLayoutPreview({
             let rowFields = row.fields.filter((f) => isFieldVisible(f, values));
             if (rowFields.length === 0) return null;
             return (
-              <div key={row.id} className="grid grid-cols-2 gap-x-4 gap-y-5">
+              <div
+                key={row.id}
+                className="grid gap-x-4 gap-y-5"
+                style={{
+                  gridTemplateColumns: `repeat(${row.columns ?? 2}, minmax(0, 1fr))`,
+                }}
+              >
                 {rowFields.map((field) => (
                   <div
                     key={field.id}
-                    style={{ gridColumn: `span ${field.colSpan}` }}
+                    style={{
+                      gridColumn: `span ${Math.min(field.colSpan, row.columns ?? 2)}`,
+                    }}
                   >
                     <FormFieldPreview
                       field={field}

@@ -73,9 +73,9 @@ export function DesignerField({
         {field.required && (
           <span className="text-[10px] font-bold text-danger-400">*</span>
         )}
-        {field.colSpan === 2 && (
+        {field.colSpan > 1 && (
           <span className="rounded bg-primary-600/10 px-1 text-[8px] font-bold uppercase text-primary-400">
-            Full
+            {field.colSpan}col
           </span>
         )}
 

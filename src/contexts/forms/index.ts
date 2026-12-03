@@ -22,7 +22,7 @@ export type FieldType =
   | "color"
   | "range";
 
-export type ColSpan = 1 | 2;
+export type ColSpan = 1 | 2 | 3 | 4;
 
 export type FormLayout =
   "basic" | "inline" | "grid" | "block" | "horizontal" | "nolabel";
@@ -52,6 +52,7 @@ export interface FormField {
 
 export interface FormRow {
   id: string;
+  columns: 1 | 2 | 3 | 4;
   fields: FormField[];
 }
 

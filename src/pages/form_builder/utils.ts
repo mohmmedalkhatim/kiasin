@@ -90,8 +90,8 @@ export function newField(type: FieldType = "text", label = ""): FormField {
   };
 }
 
-export function newRow(fields: FormField[] = []): FormRow {
-  return { id: generateId(), fields };
+export function newRow(fields: FormField[] = [], columns: 1 | 2 | 3 | 4 = 2): FormRow {
+  return { id: generateId(), columns, fields };
 }
 
 export function flattenRows(rows: FormRow[]): FormField[] {

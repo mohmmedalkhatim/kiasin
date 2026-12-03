@@ -5,6 +5,7 @@ import { useDraggable, useDroppable } from "@dnd-kit/core";
 import {
   IconArrowDown,
   IconArrowUp,
+  IconColumns,
   IconLayoutRows,
   IconPlus,
   IconTrash,
@@ -19,6 +20,7 @@ export function FormCanvas({
   onAddRow,
   onRemoveRow,
   onMoveRow,
+  onChangeRowColumns,
   onDuplicateField,
   onRemoveField,
 }: {
@@ -30,6 +32,7 @@ export function FormCanvas({
   onAddRow: () => void;
   onRemoveRow: (rowId: string) => void;
   onMoveRow: (rowId: string, direction: -1 | 1) => void;
+  onChangeRowColumns: (rowId: string, columns: 1 | 2 | 3 | 4) => void;
   onDuplicateField: (fieldId: string) => void;
   onRemoveField: (fieldId: string) => void;
 }) {
@@ -68,6 +71,7 @@ export function FormCanvas({
               onSelect={onSelect}
               onRemoveRow={onRemoveRow}
               onMoveRow={onMoveRow}
+              onChangeRowColumns={onChangeRowColumns}
               onDuplicateField={onDuplicateField}
               onRemoveField={onRemoveField}
             />
@@ -87,6 +91,8 @@ export function FormCanvas({
   );
 }
 
+const COLUMN_OPTIONS = [1, 2, 3, 4] as const;
+
 function CanvasRow({
   row,
   rowIndex,
@@ -97,6 +103,7 @@ function CanvasRow({
   onSelect,
   onRemoveRow,
   onMoveRow,
+  onChangeRowColumns,
   onDuplicateField,
   onRemoveField,
 }: {
@@ -109,6 +116,7 @@ function CanvasRow({
   onSelect: (fieldId: string) => void;
   onRemoveRow: (rowId: string) => void;
   onMoveRow: (rowId: string, direction: -1 | 1) => void;
+  onChangeRowColumns: (rowId: string, columns: 1 | 2 | 3 | 4) => void;
   onDuplicateField: (fieldId: string) => void;
   onRemoveField: (fieldId: string) => void;
 }) {
@@ -134,7 +142,25 @@ function CanvasRow({
         <span className="text-[9px] text-support-700">
           {row.fields.length} field{row.fields.length !== 1 ? "s" : ""}
         </span>
-        <div className="ml-auto flex items-center gap-0.5 opacity-0 transition-opacity group-hover/row:opacity-100 group-focus-within/row:opacity-100">
+        <div className="ml-auto flex items-center gap-1 opacity-0 transition-opacity group-hover/row:opacity-100 group-focus-within/row:opacity-100">
+          <div className="flex items-center gap-0.5 rounded-md bg-hover-subtle/50 p-0.5" title="Columns">
+            <IconColumns size={10} className="mx-0.5 text-support-600" />
+            {COLUMN_OPTIONS.map((col) => (
+              <button
+                key={col}
+                type="button"
+                onClick={() => onChangeRowColumns(row.id, col)}
+                className={`cursor-pointer rounded px-1.5 py-0.5 text-[9px] font-medium transition-colors ${
+                  (row.columns ?? 2) === col
+                    ? "bg-dark-900 text-support-100 shadow-sm"
+                    : "text-support-600 hover:text-support-300"
+                }`}
+                aria-label={`Set row to ${col} column${col !== 1 ? "s" : ""}`}
+              >
+                {col}
+              </button>
+            ))}
+          </div>
           <button
             type="button"
             className="cursor-pointer rounded p-1 text-support-600 transition-colors hover:bg-hover-strong hover:text-support-200 disabled:pointer-events-none disabled:opacity-20"
@@ -167,7 +193,12 @@ function CanvasRow({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <div
+        className="grid gap-2"
+        style={{
+          gridTemplateColumns: `repeat(${row.columns ?? 2}, minmax(0, 1fr))`,
+        }}
+      >
         {row.fields.map((field, fieldIndex) => (
           <FieldSlot
             key={field.id}
@@ -240,7 +271,7 @@ function FieldSlot({
     <div
       ref={setNodeRef}
       data-slot-row={row.id}
-      className={field.colSpan === 2 ? "sm:col-span-2" : ""}
+      style={field.colSpan > 1 ? { gridColumn: `span ${Math.min(field.colSpan, row.columns ?? 2)}` } : undefined}
     >
       <DraggableField
         field={field}

@@ -255,6 +255,13 @@ export function FormDesigner({
     }
   };
 
+  const changeRowColumns = (rowId: string, columns: 1 | 2 | 3 | 4) => {
+    const next = rows.map((row) =>
+      row.id === rowId ? { ...row, columns } : row,
+    );
+    updateRows(next);
+  };
+
   const moveRow = (rowId: string, direction: -1 | 1) => {
     const index = rows.findIndex((row) => row.id === rowId);
     const target = index + direction;
@@ -335,6 +342,7 @@ export function FormDesigner({
             onAddRow={addRow}
             onRemoveRow={removeRow}
             onMoveRow={moveRow}
+            onChangeRowColumns={changeRowColumns}
             onDuplicateField={duplicateField}
             onRemoveField={removeField}
           />
@@ -345,6 +353,7 @@ export function FormDesigner({
             form={form}
             field={selectedField}
             allFields={fields}
+            rows={rows}
             onUpdateField={updateField}
             onRemoveField={() => {
               if (selectedField) removeField(selectedField.id);

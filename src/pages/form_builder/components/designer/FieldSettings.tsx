@@ -1,4 +1,4 @@
-import type { FieldType, FormDef, FormField } from "../../types";
+import type { FieldType, FormDef, FormField, FormRow } from "../../types";
 import { FIELD_TYPES, FIELD_TYPE_ICONS, FORM_LAYOUTS } from "../../constants";
 import { needsOptions } from "../../utils";
 import Input from "../../../../components/input";
@@ -19,6 +19,7 @@ export function FieldSettings({
   form,
   field,
   allFields,
+  rows,
   onUpdateField,
   onRemoveField,
   onDuplicateField,
@@ -28,6 +29,7 @@ export function FieldSettings({
   form: FormDef;
   field: FormField | null;
   allFields: FormField[];
+  rows: FormRow[];
   onUpdateField: (patch: Partial<FormField>) => void;
   onRemoveField: () => void;
   onDuplicateField: () => void;
@@ -109,6 +111,8 @@ export function FieldSettings({
 
   const TypeIcon = FIELD_TYPE_ICONS[field.type];
   const supportsOptions = needsOptions(field.type);
+  const fieldRow = rows.find((r) => r.fields.some((f) => f.id === field.id));
+  const fieldRowColumns = fieldRow?.columns ?? 2;
 
   const changeType = (type: FieldType) => {
     const patch: Partial<FormField> = { type };
@@ -202,35 +206,31 @@ export function FieldSettings({
           <div>
             <p className="flex items-center gap-1 text-[11px] font-medium text-support-300">
               <IconColumns2 size={11} />
-              Width
+              Column span
             </p>
             <p className="text-[10px] text-support-600">
-              Half or full canvas width.
+              How many columns this field spans.
             </p>
           </div>
           <div className="flex items-center gap-0.5 rounded-lg bg-hover-subtle/50 p-0.5">
-            <button
-              type="button"
-              onClick={() => onUpdateField({ colSpan: 1 })}
-              className={`cursor-pointer rounded-md px-2.5 py-1 text-[10px] font-medium transition-colors ${
-                field.colSpan === 1
-                  ? "bg-dark-900 text-support-100 shadow-sm"
-                  : "text-support-500 hover:text-support-300"
-              }`}
-            >
-              Half
-            </button>
-            <button
-              type="button"
-              onClick={() => onUpdateField({ colSpan: 2 })}
-              className={`cursor-pointer rounded-md px-2.5 py-1 text-[10px] font-medium transition-colors ${
-                field.colSpan === 2
-                  ? "bg-dark-900 text-support-100 shadow-sm"
-                  : "text-support-500 hover:text-support-300"
-              }`}
-            >
-              Full
-            </button>
+            {Array.from({ length: fieldRowColumns }, (_, i) => i + 1).map(
+              (span) => (
+                <button
+                  key={span}
+                  type="button"
+                  onClick={() =>
+                    onUpdateField({ colSpan: span as 1 | 2 | 3 | 4 })
+                  }
+                  className={`cursor-pointer rounded-md px-2.5 py-1 text-[10px] font-medium transition-colors ${
+                    field.colSpan === span
+                      ? "bg-dark-900 text-support-100 shadow-sm"
+                      : "text-support-500 hover:text-support-300"
+                  }`}
+                >
+                  {span}
+                </button>
+              ),
+            )}
           </div>
         </div>
 
