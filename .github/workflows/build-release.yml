@@ -31,8 +31,10 @@ jobs:
       - name: Install Windows OpenSSL
         if: matrix.platform == 'windows-latest'
         run: |
-          choco install openssl -y --no-progress
-          echo "OPENSSL_DIR=C:\Program Files\OpenSSL-Win64" >> $env:GITHUB_ENV
+          vcpkg install openssl:x64-windows-static-md
+          vcpkg integrate install
+          echo "OPENSSL_DIR=$env:VCPKG_INSTALLATION_ROOT\installed\x64-windows-static-md" >> $env:GITHUB_ENV
+          echo "OPENSSL_STATIC=1" >> $env:GITHUB_ENV
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
