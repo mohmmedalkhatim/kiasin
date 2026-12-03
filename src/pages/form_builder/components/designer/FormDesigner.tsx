@@ -320,7 +320,7 @@ export function FormDesigner({
       onDragEnd={handleDragEnd}
       onDragCancel={handleDragCancel}
     >
-      <div className="flex h-[calc(100vh-2.5rem)] min-h-0 gap-3 overflow-x-auto px-4 pb-4 pt-18">
+      <div className="flex  h-[calc(100vh-2.5rem)] min-h-0 gap-3 overflow-x-auto px-4 pb-4 pt-22">
         <aside className="flex w-52 shrink-0 flex-col overflow-hidden rounded-xl border border-border-main bg-dark-900/50">
           <FieldPalette onAdd={addFieldToLastRow} />
         </aside>

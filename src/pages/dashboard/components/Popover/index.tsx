@@ -16,6 +16,8 @@ import {
   IconTargetArrow,
   IconCheckbox,
   IconLayoutKanban,
+  IconTemplate,
+  IconCloudUpload,
 } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 import Button from "../../../../components/Button";
@@ -41,6 +43,48 @@ const CARD_TYPES = [
   { type: "progress" as const, icon: IconTargetArrow, label: "Progress" },
   { type: "todo" as const, icon: IconCheckbox, label: "To-do" },
   { type: "kanban_link" as const, icon: IconLayoutKanban, label: "Kanban" },
+  { type: "files" as const, icon: IconCloudUpload, label: "Files", columns: 2, rows: 2 },
+];
+
+const CARD_PRESETS = [
+  {
+    label: "KPI Overview",
+    description: "3 value cards + 1 bar chart",
+    cards: [
+      { type: "value" as const, columns: 1, rows: 1, store: { list: undefined, aggregation: 'sum' as const } },
+      { type: "value" as const, columns: 1, rows: 1, store: { list: undefined, aggregation: 'count' as const } },
+      { type: "value" as const, columns: 1, rows: 1, store: { list: undefined, aggregation: 'latest' as const } },
+      { type: "bar_chart" as const, columns: 3, rows: 2, store: { list: undefined } },
+    ],
+  },
+  {
+    label: "Analytics",
+    description: "Line chart + area chart + 2 summaries",
+    cards: [
+      { type: "line_chart" as const, columns: 3, rows: 2, store: { list: undefined } },
+      { type: "area_chart" as const, columns: 3, rows: 2, store: { list: undefined } },
+      { type: "summary" as const, columns: 2, rows: 1, store: { list: undefined, aggregation: 'sum' as const } },
+      { type: "summary" as const, columns: 2, rows: 1, store: { list: undefined, aggregation: 'average' as const } },
+    ],
+  },
+  {
+    label: "Financial",
+    description: "Balance + revenue + donut breakdown",
+    cards: [
+      { type: "balance" as const, columns: 3, rows: 2, store: { list: undefined } },
+      { type: "revenue" as const, columns: 2, rows: 1, store: { list: undefined } },
+      { type: "donut_chart" as const, columns: 2, rows: 2, store: { list: undefined } },
+    ],
+  },
+  {
+    label: "Task Board",
+    description: "Todo list + progress + kanban link",
+    cards: [
+      { type: "todo" as const, columns: 2, rows: 2, store: { list: undefined, todos: [] } },
+      { type: "progress" as const, columns: 1, rows: 1, store: { list: undefined } },
+      { type: "kanban_link" as const, columns: 1, rows: 1, store: { list: undefined } },
+    ],
+  },
 ];
 
 const DECEL = [0.16, 1, 0.3, 1] as [number, number, number, number];
@@ -52,6 +96,7 @@ function CardPicker() {
   const [mounted, setMounted] = useState(false);
   const [tooltip, setTooltip] = useState<{ label: string; x: number; y: number } | null>(null);
   const [showCards, setShowCards] = useState(false);
+  const [showPresets, setShowPresets] = useState(false);
 
   useEffect(() => { setMounted(true) }, []);
 
@@ -69,6 +114,48 @@ function CardPicker() {
                     style={{ zIndex: 20000 }}
                   >
                     <div className="flex items-end gap-2">
+                      <AnimatePresence>
+                        {showPresets && (
+                          <motion.div
+                            initial={{ opacity: 0, x: 8, scale: 0.95 }}
+                            animate={{ opacity: 1, x: 0, scale: 1 }}
+                            exit={{ opacity: 0, x: 8, scale: 0.95 }}
+                            transition={{ duration: 0.15, ease: DECEL }}
+                            className="border-border-main border bg overflow-hidden origin-right w-[15rem]"
+                          >
+                            <div className="w-full justify-between p-3 px-4 flex items-center border-b border-border-main">
+                              <span className="text-sm font-medium">Presets</span>
+                            </div>
+                            <div className="max-h-72 overflow-y-auto">
+                              {CARD_PRESETS.map((preset, i) => (
+                                <motion.div
+                                  key={preset.label}
+                                  initial={{ opacity: 0, y: 4 }}
+                                  animate={{ opacity: 1, y: 0 }}
+                                  transition={{ duration: 0.12, delay: i * 0.03, ease: DECEL }}
+                                >
+                                  <CloseButton
+                                    className="w-full text-left px-4 py-3 transition-colors duration-150 hover:bg-hover-subtle cursor-pointer"
+                                    onClick={() => {
+                                      for (const card of preset.cards) {
+                                        dispatch(create_card({
+                                          type: card.type as any,
+                                          columns: card.columns,
+                                          rows: card.rows,
+                                          store: card.store as any,
+                                        }))
+                                      }
+                                    }}
+                                  >
+                                    <span className="text-sm text-support-200 block">{preset.label}</span>
+                                    <span className="text-[11px] text-support-500 block mt-0.5">{preset.description}</span>
+                                  </CloseButton>
+                                </motion.div>
+                              ))}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                       <AnimatePresence>
                         {showCards && (
                           <motion.div
@@ -171,13 +258,23 @@ function CardPicker() {
                             )}
                           </AnimatePresence>
                         </div>
-                        <button
-                          onClick={() => setShowCards(s => !s)}
-                          className="w-full flex items-center justify-center gap-2 p-2.5 text-xs text-support-400 border-t border-border-main transition-colors duration-150 hover:bg-hover-subtle hover:text-support-200 rounded focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:outline-none"
-                        >
-                          <IconList size={14} />
-                          <span>{showCards ? "hide" : "cards"}</span>
-                        </button>
+                        <div className="flex border-t border-border-main">
+                          <button
+                            onClick={() => { setShowPresets(s => !s); setShowCards(false) }}
+                            className="flex-1 flex items-center justify-center gap-1.5 p-2.5 text-xs text-support-400 transition-colors duration-150 hover:bg-hover-subtle hover:text-support-200 focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:outline-none"
+                          >
+                            <IconTemplate size={14} />
+                            <span>{showPresets ? "hide" : "presets"}</span>
+                          </button>
+                          <div className="w-px bg-border-main" />
+                          <button
+                            onClick={() => { setShowCards(s => !s); setShowPresets(false) }}
+                            className="flex-1 flex items-center justify-center gap-1.5 p-2.5 text-xs text-support-400 transition-colors duration-150 hover:bg-hover-subtle hover:text-support-200 focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:outline-none"
+                          >
+                            <IconList size={14} />
+                            <span>{showCards ? "hide" : "cards"}</span>
+                          </button>
+                        </div>
                       </motion.div>
                     </div>
                   </PopoverPanel>

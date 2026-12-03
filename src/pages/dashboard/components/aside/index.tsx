@@ -19,8 +19,8 @@ import {
 } from "@dnd-kit/sortable";
 import DraggableCard from "./DraggableCard";
 import { useEffect, useMemo, useState } from "react";
-import { dashboards, Card } from "../../../../contexts/dashboard";
-import { update } from "../../../../contexts/dashboard/functions/update";
+import { Card } from "../../../../contexts/dashboard";
+import { reorder_cards } from "../../../../contexts/dashboard/functions/card/reorder";
 import CardPicker from "../Popover";
 import { IconChevronUp, IconGridDots } from "@tabler/icons-react";
 import { delete_card } from "../../../../contexts/dashboard/functions/card/delete";
@@ -58,8 +58,7 @@ function CardPanel() {
       if (oldIndex === -1 || newIndex === -1) return;
       const reordered = structuredClone(arrayMove(items, oldIndex, newIndex));
       setItems(reordered);
-      dispatch(dashboards.actions.update_card_order(reordered));
-      dispatch(update({ ...dashboard, structure: { ...structure, cards: reordered } }));
+      dispatch(reorder_cards(reordered));
     }
   }
   const [open, setOpen] = useState(false);

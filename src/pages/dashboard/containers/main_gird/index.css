@@ -10,7 +10,19 @@
         @apply grid p-4 gap-2 z-20 pt-22;
         grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
         grid-auto-rows: minmax(10.5rem, 1fr);
+    }
 
+    .main_grid_container.density-compact {
+        @apply gap-1;
+        grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+        grid-auto-rows: minmax(8rem, 1fr);
+        grid-auto-flow: dense;
+    }
+
+    .main_grid_container.density-comfortable {
+        @apply gap-3;
+        grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+        grid-auto-rows: minmax(13rem, 1fr);
     }
 
     .editing_grid_container {
@@ -22,5 +34,4 @@
     .dense {
         grid-auto-flow: dense
     }
-
 }

@@ -12,17 +12,22 @@ import { bumpRevision } from "../../contexts/sheets"
 import "./index.css"
 import DashboardHeader from "./Header"
 import { trackRecentDashboard } from "../../lib/storage"
+import { getDensity, type DashboardDensity, dashboards } from "../../contexts/dashboard"
+import { restore_card } from "../../contexts/dashboard/functions/card/restore"
+import { IconArrowBack } from "@tabler/icons-react"
 
 function Dashboard() {
   let { id } = useParams()
   let dispatch = useDispatch<AppDispatch>()
   let { edit, dashboard } = useSelector((state: RootState) => state.dashboard.active)
-  let [ denseState, setDense ] = useState(false)
+  let deletedCards = useSelector((state: RootState) => state.dashboard.deletedCards)
+  let [density, setDensity] = useState<DashboardDensity>('default')
+
   useAsync(async () => {
     if (dashboard.id !== id) {
       dispatch(retrieve(id!))
     } else {
-      setDense(dashboard.structure.dense)
+      setDensity(getDensity(dashboard.structure))
     }
     trackRecentDashboard(id!)
   }, [dashboard.id, id])
@@ -36,6 +41,14 @@ function Dashboard() {
     return () => { clearInterval(interval); window.removeEventListener("focus", onFocus) }
   }, [refresh])
 
+  useEffect(() => {
+    if (deletedCards.length === 0) return
+    const timer = setTimeout(() => {
+      dispatch(dashboards.actions.clear_deleted_cards())
+    }, 8000)
+    return () => clearTimeout(timer)
+  }, [deletedCards.length, dispatch])
+
   if (dashboard.id !== id) {
     return (
       <main className="dashboard_container relative flex items-center justify-center h-screen">
@@ -46,8 +59,8 @@ function Dashboard() {
 
   return (
     <main className="dashboard_container relative">
-      <DashboardHeader setDense={setDense} />
-      <MainGrid dense={denseState}>
+      <DashboardHeader setDensity={setDensity} />
+      <MainGrid density={density}>
         {dashboard.structure.cards.map((item) => (
           <CardContainer
             key={item.id}
@@ -60,6 +73,20 @@ function Dashboard() {
         ))}
       </MainGrid>
       {edit && <Aside />}
+      {deletedCards.length > 0 && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] flex items-center gap-3 px-4 py-2.5 rounded-lg bg-dark-800 border border-border-main shadow-xl shadow-black/40 animate-[selectEnter_120ms_ease-out]">
+          <span className="text-sm text-support-200">
+            Card deleted
+          </span>
+          <button
+            onClick={() => dispatch(restore_card())}
+            className="flex items-center gap-1.5 px-3 py-1 rounded-md text-sm font-medium text-primary-400 hover:bg-primary-600/10 transition-colors"
+          >
+            <IconArrowBack size={14} />
+            Undo
+          </button>
+        </div>
+      )}
     </main>
   )
 }

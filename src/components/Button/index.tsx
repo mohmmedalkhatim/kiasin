@@ -22,6 +22,7 @@ type ButtonProps = {
   rounded?: ButtonRounded;
   icon?: ReactNode;
   trailingIcon?: ReactNode;
+  loading?: boolean;
   className?: string;
 } & ButtonHTMLAttributes<HTMLButtonElement>;
 
@@ -113,13 +114,18 @@ export default function Button({
   rounded = 'sm',
   icon,
   trailingIcon,
+  loading = false,
   className,
   children,
   disabled,
+  type = 'button',
   ...props
 }: ButtonProps) {
+  const isIconOnly = (icon || trailingIcon) && !children;
+
   return (
     <button
+      type={type}
       className={twMerge(
         clsx(
           'inline-flex items-center justify-center cursor-pointer',
@@ -128,18 +134,27 @@ export default function Button({
           '[transition-timing-function:cubic-bezier(0.2,0,0,1)]',
           'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400',
           'disabled:opacity-38 disabled:pointer-events-none disabled:shadow-none',
+          'aria-disabled:opacity-38 aria-disabled:pointer-events-none aria-disabled:shadow-none',
+          loading && 'relative !text-transparent pointer-events-none',
           variantStyles[variant],
           sizeStyles[size],
           iconSizeStyles[size],
+          isIconOnly && 'aspect-square !px-0',
           className,
         ),
       )}
       disabled={disabled}
+      aria-busy={loading || undefined}
       {...props}
     >
-      {icon}
+      {icon && <span aria-hidden="true">{icon}</span>}
       {children}
-      {trailingIcon}
+      {trailingIcon && <span aria-hidden="true">{trailingIcon}</span>}
+      {loading && (
+        <span className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
+          <span className="size-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+        </span>
+      )}
     </button>
   );
 }

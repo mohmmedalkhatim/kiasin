@@ -1,8 +1,15 @@
-import { IconDatabasePlus, IconEdit, IconForms, IconGrid3x3, IconPlus, IconX, IconCheck, IconPencil } from "@tabler/icons-react"
+import { IconDatabasePlus, IconEdit, IconForms, IconGrid3x3, IconPlus, IconX, IconCheck, IconPencil, IconLayoutDistributeVertical } from "@tabler/icons-react"
 import { useSelector, useDispatch } from "react-redux"
-import { dashboards } from "../../../contexts/dashboard"
+import { dashboards, getDensity, type DashboardDensity } from "../../../contexts/dashboard"
 import { update } from "../../../contexts/dashboard/functions/update"
 import { create_card } from "../../../contexts/dashboard/functions/card/create"
+
+const DENSITY_CYCLE: DashboardDensity[] = ['default', 'compact', 'comfortable']
+const DENSITY_LABELS: Record<DashboardDensity, string> = {
+  default: 'Default',
+  compact: 'Compact',
+  comfortable: 'Comfortable',
+}
 import { RootState, AppDispatch } from "../../../contexts/store"
 import { list_forms } from "../../../contexts/forms/functions/list"
 import type { FormDef } from "../../../contexts/forms"
@@ -18,10 +25,10 @@ import { Select } from "../../../components/select";
 import { useNavigate } from "react-router-dom";
 
 interface headerProps {
-    setDense: (nextValue?: any) => void
+    setDensity: (d: DashboardDensity) => void
 }
 
-function DashboardHeader({ setDense }: headerProps) {
+function DashboardHeader({ setDensity }: headerProps) {
     let { dashboard } = useSelector((state: RootState) => state.dashboard.active)
     let editMode = useSelector((state: RootState) => state.dashboard.active.edit)
     let dispatch = useDispatch<AppDispatch>()
@@ -99,15 +106,22 @@ function DashboardHeader({ setDense }: headerProps) {
                     <IconEdit size={18} stroke={1.5} />
                 </HeaderAction>
                 <HeaderAction
-                    description="Dense"
-                    className={dashboard.structure.dense ? 'bg-primary-600/12 text-primary-400 border-primary-500/30' : ''}
+                    description={DENSITY_LABELS[getDensity(dashboard.structure)]}
+                    className={getDensity(dashboard.structure) !== 'default' ? 'bg-primary-600/12 text-primary-400 border-primary-500/30' : ''}
                     onClick={async () => {
-                        setDense(!dashboard.structure.dense)
-                        await dispatch(update({ ...dashboard, structure: { ...dashboard.structure, cards: dashboard.structure.cards, dense: !dashboard.structure.dense } }))
-                        dispatch(dashboards.actions.update_active({ ...dashboard, structure: { ...dashboard.structure, cards: dashboard.structure.cards, dense: !dashboard.structure.dense } }))
+                        const current = getDensity(dashboard.structure)
+                        const nextIdx = (DENSITY_CYCLE.indexOf(current) + 1) % DENSITY_CYCLE.length
+                        const next = DENSITY_CYCLE[nextIdx]
+                        setDensity(next)
+                        const updated = { ...dashboard, structure: { ...dashboard.structure, density: next } }
+                        await dispatch(update(updated))
+                        dispatch(dashboards.actions.update_active(updated))
                     }}
                 >
-                    <IconGrid3x3 size={18} stroke={1.5} />
+                    {getDensity(dashboard.structure) === 'compact'
+                        ? <IconLayoutDistributeVertical size={18} stroke={1.5} />
+                        : <IconGrid3x3 size={18} stroke={1.5} />
+                    }
                 </HeaderAction>
 
                 <div className="w-px h-5 bg-border-main mx-1" />

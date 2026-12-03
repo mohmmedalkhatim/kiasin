@@ -12,6 +12,7 @@ import ProgressCard from "../../cards/progress"
 import TodoCard from "../../cards/todo"
 import FormCard from "../../cards/form"
 import KanbanLinkCard from "../../cards/kanban_link"
+import FilesCard from "../../cards/files"
 
 function CardContent({ id, type }: { id: string, type: string }) {
     switch (type) {
@@ -43,6 +44,8 @@ function CardContent({ id, type }: { id: string, type: string }) {
             return <TodoCard id={id} />
         case "kanban_link":
             return <KanbanLinkCard id={id} />
+        case "files":
+            return <FilesCard id={id} />
         default:
             return <div className="p-4 text-sm text-support-500">{type}</div>
     }
