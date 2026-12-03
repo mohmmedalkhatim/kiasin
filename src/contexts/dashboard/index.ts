@@ -7,6 +7,8 @@ import { list_thunk_builder } from './functions/list'
 import { create_card_thunk_builder } from './functions/card/create'
 import { delete_card_builder } from './functions/card/delete'
 import { update_card_builder } from './functions/card/update'
+import { reorder_cards_builder } from './functions/card/reorder'
+import { restore_card_builder } from './functions/card/restore'
 
 export interface CardStore {
   list: undefined | string[]
@@ -27,7 +29,7 @@ export interface CardStore {
 
 export interface Card {
   id: string
-  type: 'dashboards' | 'value' | 'form' | 'summary' | 'chart' | 'comparison' | 'bar_chart' | 'line_chart' | 'donut_chart' | 'area_chart' | 'balance' | 'revenue' | 'todo' | 'progress'
+  type: CardType
   store: CardStore
   size: {
     columns: number
@@ -35,18 +37,30 @@ export interface Card {
   }
 }
 
+export type CardType = 'dashboards' | 'value' | 'form' | 'summary' | 'chart' | 'comparison' | 'bar_chart' | 'line_chart' | 'donut_chart' | 'area_chart' | 'balance' | 'revenue' | 'todo' | 'progress' | 'files'
+
+export type DashboardDensity = 'compact' | 'default' | 'comfortable'
+
 export interface Dashboard {
   id: string
   name: string
   description: string
-  structure: { cards: Card[]; dense: boolean, sheets: string[] }
+  structure: { cards: Card[]; dense?: boolean; density?: DashboardDensity; sheets: string[] }
 }
+
+export function getDensity(structure: Dashboard['structure']): DashboardDensity {
+  if (structure.density) return structure.density
+  if (structure.dense) return 'compact'
+  return 'default'
+}
+
 export interface dashboards_storage {
   loading: boolean
   error: string | null
   active: { edit: boolean; dashboard: Dashboard }
   status: 'idle' | 'loading' | 'succeeded' | 'failed'
   list: Dashboard[]
+  deletedCards: Card[]
 }
 
 export let init: dashboards_storage = {
@@ -54,7 +68,8 @@ export let init: dashboards_storage = {
   status: 'idle',
   active: { edit: false, dashboard: {} as Dashboard },
   loading: false,
-  list: []
+  list: [],
+  deletedCards: []
 }
 
 export let dashboards = createSlice({
@@ -64,11 +79,14 @@ export let dashboards = createSlice({
     toggle_editing: state => {
       state.active.edit = !state.active.edit
     },
-    update_card_order (state, action) {
-      state.active.dashboard.structure.cards = structuredClone(action.payload)
-    },
     update_active (state, action) {
       state.active.dashboard = action.payload
+    },
+    push_deleted_card (state, action) {
+      state.deletedCards.push(action.payload)
+    },
+    clear_deleted_cards (state) {
+      state.deletedCards = []
     }
   }),
   extraReducers: builder => {
@@ -80,6 +98,8 @@ export let dashboards = createSlice({
     list_thunk_builder(builder)
     delete_card_builder(builder)
     update_card_builder(builder)
+    reorder_cards_builder(builder)
+    restore_card_builder(builder)
   }
 })
 
