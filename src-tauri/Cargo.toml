@@ -30,7 +30,7 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 tauri-plugin-fs = "2"
 tauri-plugin-store = "2"
 tauri-plugin-devtools = "2.0.1"
-reqwest = { version = "0.13.2", features = ["json"] }
+reqwest = { version = "0.13.2", features = ["json", "multipart", "stream"] }
 base64 = "0.23.1"
 rusqlite = { version = "0.33", features = ["bundled-sqlcipher", "load_extension"] }
 tokio-tungstenite = { version = "0.26", features = ["native-tls"] }

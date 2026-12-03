@@ -154,7 +154,8 @@ pub async fn run() {
             sheets_control,
             notes_control,
             note_props_control,
-            sync_control
+            sync_control,
+            storage_control
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
